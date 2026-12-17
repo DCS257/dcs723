@@ -13,6 +13,7 @@
     "test:ci": "vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=./coverage/junit.xml"
   },
   "dependencies": {
+    "@dcs723/contracts": "workspace:^",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -26,6 +27,7 @@
     "@typescript-eslint/parser": "^8.72.1",
     "@vitejs/plugin-react": "^4.3.3",
     "@vitest/coverage-v8": "2.1.9",
+    "axe-core": "^4.14.1",
     "jsdom": "^31.0.0",
     "typescript": "^5.6.3",
     "vite": "^5.4.10",

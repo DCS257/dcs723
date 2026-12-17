@@ -57,6 +57,19 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB en .env}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:?define RECAPTCHA_SECRET_KEY en .env}
+      RECAPTCHA_VERIFY_URL: ${RECAPTCHA_VERIFY_URL:-https://www.google.com/recaptcha/api/siteverify}
+      RECAPTCHA_TIMEOUT_MS: ${RECAPTCHA_TIMEOUT_MS:-5000}
+      VITE_RECAPTCHA_SITE_KEY: ${VITE_RECAPTCHA_SITE_KEY:?define VITE_RECAPTCHA_SITE_KEY en .env}
+      SMTP_HOST: ${SMTP_HOST:?define SMTP_HOST en .env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-starttls}
+      SMTP_USER: ${SMTP_USER:?define SMTP_USER en .env}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?define SMTP_PASSWORD en .env}
+      MAIL_FROM: ${MAIL_FROM:?define MAIL_FROM en .env}
+      MAIL_TIMEOUT_MS: ${MAIL_TIMEOUT_MS:-10000}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:?define APP_PUBLIC_URL en .env}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LOG_SERVICE_NAME: ${LOG_SERVICE_NAME:-dcs723}
       LOG_DIR: /app/logs
@@ -93,6 +106,7 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api/v1}
+        VITE_RECAPTCHA_SITE_KEY: ${VITE_RECAPTCHA_SITE_KEY:?define VITE_RECAPTCHA_SITE_KEY en .env}
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-8080}:80"

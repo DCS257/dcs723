@@ -1,62 +1,63 @@
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { App } from "../src/App";
 
-import { App } from '../src/App';
+afterEach(() => {
+  cleanup();
+  window.history.pushState({}, "", "/");
+  vi.restoreAllMocks();
+});
 
-describe('App', () => {
-  afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
+describe("App y rutas con carga diferida", () => {
+  it("carga /register sin llamar a la API", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    window.history.pushState({}, "", "/register");
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Crear una cuenta" }),
+    ).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('muestra el estado cargando inicialmente', () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => new Promise(() => {})),
-    );
+  it("carga /confirm-email sin token como enlace no válido sin llamar a la API", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    window.history.pushState({}, "", "/confirm-email");
 
     render(<App />);
 
-    expect(screen.getByText('Estado de la API: cargando')).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Enlace no válido" }),
+    ).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('muestra estado ok cuando la API responde correctamente', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ ok: true }),
-    );
-
+  it("reserva /login como destino de MOD-002", async () => {
+    window.history.pushState({}, "", "/login");
     render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Inicia sesión" }),
+    ).toBeInTheDocument();
+    expect(document.cookie).toBe("");
+  });
+
+  it("actualiza la ruta al recibir popstate sin crear sesión", async () => {
+    window.history.pushState({}, "", "/register");
+    render(<App />);
+    await screen.findByRole("heading", { name: "Crear una cuenta" });
+
+    window.history.pushState({}, "", "/login");
+    window.dispatchEvent(new PopStateEvent("popstate"));
 
     await waitFor(() => {
-      expect(screen.getByText('Estado de la API: ok')).toBeInTheDocument();
-    });
-  });
-
-  it('muestra estado error cuando la API responde con error', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({ ok: false }),
-    );
-
-    render(<App />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Estado de la API: error')).toBeInTheDocument();
-    });
-  });
-
-  it('muestra estado error cuando falla la conexión', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockRejectedValue(new Error('Network error')),
-    );
-
-    render(<App />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Estado de la API: error')).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: "Inicia sesión" }),
+      ).toBeInTheDocument();
     });
   });
 });

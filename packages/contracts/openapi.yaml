@@ -82,6 +82,19 @@ paths:
                       code: BAD_REQUEST
                       message: La petición no es válida
                       details: []
+        '413':
+          description: Cuerpo de la petición demasiado grande (límite 100 KB).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                payloadTooLarge:
+                  value:
+                    error:
+                      code: PAYLOAD_TOO_LARGE
+                      message: La petición es demasiado grande
+                      details: []
         '422':
           description: |
             Datos inválidos: correo con formato inválido según la validación
@@ -261,6 +274,35 @@ paths:
                       code: BAD_REQUEST
                       message: La petición no es válida
                       details: []
+        '413':
+          description: Cuerpo de la petición demasiado grande (límite 100 KB).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                payloadTooLarge:
+                  value:
+                    error:
+                      code: PAYLOAD_TOO_LARGE
+                      message: La petición es demasiado grande
+                      details: []
+        '422':
+          description: Token ausente o con formato inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingToken:
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: La petición no es válida
+                      details:
+                        - field: body.token
+                          code: REQUIRED_FIELD
+                          message: El token es obligatorio
         '404':
           description: |
             Token de confirmación no válido (no corresponde a ninguna cuenta).

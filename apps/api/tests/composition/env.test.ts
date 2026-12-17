@@ -4,6 +4,13 @@ import { parseEnv } from "../../src/composition/env.js";
 
 const base = {
   DATABASE_URL: "postgresql://user:password@localhost:5432/db",
+  RECAPTCHA_SECRET_KEY: "recaptcha-secret-test",
+  VITE_RECAPTCHA_SITE_KEY: "recaptcha-site-test",
+  SMTP_HOST: "smtp.example.test",
+  SMTP_USER: "smtp-user-test",
+  SMTP_PASSWORD: "smtp-password-test",
+  MAIL_FROM: "no-reply@example.test",
+  APP_PUBLIC_URL: "https://app.example.test",
 };
 
 describe("parseEnv", () => {
@@ -12,6 +19,13 @@ describe("parseEnv", () => {
 
     expect(env.nodeEnv).toBe("development");
     expect(env.port).toBe(3000);
+    expect(env.corsOrigin).toBe("http://localhost:5173");
+    expect(env.trustProxy).toBe(false);
+    expect(env.recaptchaVerifyUrl).toBe(
+      "https://www.google.com/recaptcha/api/siteverify",
+    );
+    expect(env.recaptchaTimeoutMs).toBe(5000);
+    expect(env.mailTimeoutMs).toBe(10000);
     expect(env.logLevel).toBe("info");
     expect(env.logDir).toBe("logs");
     expect(env.logToFile).toBe(true);
@@ -37,7 +51,7 @@ describe("parseEnv", () => {
 
   it("rechaza una DATABASE_URL que no es de PostgreSQL", () => {
     expect(() =>
-      parseEnv({ DATABASE_URL: "https://example.com/db" }),
+      parseEnv({ ...base, DATABASE_URL: "https://example.com/db" }),
     ).toThrow(/Configuración inválida/);
   });
 
@@ -131,6 +145,90 @@ describe("parseEnv", () => {
   it("rechaza un puerto no numérico", () => {
     expect(() => parseEnv({ ...base, API_PORT: "no-es-un-puerto" })).toThrow(
       /API_PORT/,
+    );
+  });
+
+  it("exige las variables del módulo fuera de test y las permite omitir en test", () => {
+    const withoutModuleVars = {
+      DATABASE_URL: base.DATABASE_URL,
+    };
+    expect(() => parseEnv(withoutModuleVars)).toThrow(
+      /RECAPTCHA_SECRET_KEY es obligatoria fuera de test/,
+    );
+    expect(() =>
+      parseEnv({ ...withoutModuleVars, NODE_ENV: "test" }),
+    ).not.toThrow();
+
+    for (const field of [
+      "RECAPTCHA_SECRET_KEY",
+      "VITE_RECAPTCHA_SITE_KEY",
+      "SMTP_HOST",
+      "SMTP_USER",
+      "SMTP_PASSWORD",
+      "MAIL_FROM",
+      "APP_PUBLIC_URL",
+    ] as const) {
+      expect(() =>
+        parseEnv({ ...base, [field]: undefined }),
+      ).toThrow(new RegExp(`Configuración inválida`));
+    }
+  });
+
+  it("normaliza APP_PUBLIC_URL sin barra final y valida su protocolo", () => {
+    const env = parseEnv({
+      ...base,
+      APP_PUBLIC_URL: "https://app.example.test/",
+    });
+    expect(env.appPublicUrl).toBe("https://app.example.test");
+
+    expect(() =>
+      parseEnv({ ...base, APP_PUBLIC_URL: "ftp://app.example.test" }),
+    ).toThrow(/APP_PUBLIC_URL/);
+  });
+
+  it("rechaza CORS abierto y SMTP sin TLS en producción/staging", () => {
+    expect(() =>
+      parseEnv({
+        ...base,
+        NODE_ENV: "production",
+        CORS_ORIGIN: "*",
+        SMTP_SECURE: "starttls",
+      }),
+    ).toThrow(/CORS_ORIGIN/);
+
+    expect(() =>
+      parseEnv({
+        ...base,
+        NODE_ENV: "staging",
+        CORS_ORIGIN: "https://app.example.test",
+        SMTP_SECURE: "false",
+      }),
+    ).toThrow(/SMTP_SECURE/);
+  });
+
+  it("interpreta TRUST_PROXY de forma segura", () => {
+    expect(parseEnv({ ...base, TRUST_PROXY: "false" }).trustProxy).toBe(false);
+    expect(parseEnv({ ...base, TRUST_PROXY: "2" }).trustProxy).toBe(2);
+    expect(
+      parseEnv({ ...base, TRUST_PROXY: "loopback" }).trustProxy,
+    ).toBe("loopback");
+    expect(() => parseEnv({ ...base, TRUST_PROXY: "true" })).toThrow(
+      /TRUST_PROXY/,
+    );
+    expect(() => parseEnv({ ...base, TRUST_PROXY: "*" })).toThrow(
+      /TRUST_PROXY/,
+    );
+  });
+
+  it("valida el sentido de SMTP_SECURE", () => {
+    expect(parseEnv({ ...base, SMTP_SECURE: "implicit" }).smtpSecure).toBe(
+      "implicit",
+    );
+    expect(parseEnv({ ...base, SMTP_SECURE: "starttls" }).smtpSecure).toBe(
+      "starttls",
+    );
+    expect(() => parseEnv({ ...base, SMTP_SECURE: "otro" })).toThrow(
+      /SMTP_SECURE/,
     );
   });
 });

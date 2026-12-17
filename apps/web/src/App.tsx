@@ -1,37 +1,59 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 
-type EstadoApi = "cargando" | "ok" | "error";
+import { I18nProvider, useI18n } from "./i18n/LanguageContext";
+import "./styles/app.css";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api/v1";
+const RegisterPage = lazy(() =>
+  import("./features/registration/pages/RegisterPage").then((module) => ({
+    default: module.RegisterPage,
+  })),
+);
+const ConfirmEmailPage = lazy(() =>
+  import("./features/registration/pages/ConfirmEmailPage").then((module) => ({
+    default: module.ConfirmEmailPage,
+  })),
+);
+const LoginPage = lazy(() =>
+  import("./features/registration/pages/LoginPage").then((module) => ({
+    default: module.LoginPage,
+  })),
+);
 
-export const App = () => {
-  const [estado, setEstado] = useState<EstadoApi>("cargando");
+const readPath = (): string =>
+  typeof window === "undefined" ? "/register" : window.location.pathname;
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const comprobarSalud = async () => {
-      try {
-        const respuesta = await fetch(`${API_URL}/health`, {
-          signal: controller.signal,
-        });
-        setEstado(respuesta.ok ? "ok" : "error");
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
-        }
-        setEstado("error");
-      }
-    };
-
-    void comprobarSalud();
-    return () => controller.abort();
-  }, []);
-
+const RouteLoading = () => {
+  const { t } = useI18n();
   return (
-    <main>
-      <h1>dcs723</h1>
-      <p>Estado de la API: {estado}</p>
-    </main>
+    <p className="route-loading" role="status" aria-live="polite">
+      {t("reg-submit-loading")}
+    </p>
   );
 };
+
+const Routes = () => {
+  const [path, setPath] = useState(readPath);
+
+  useEffect(() => {
+    const onPopState = (): void => {
+      setPath(readPath());
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  let page = <RegisterPage />;
+  if (path === "/confirm-email") {
+    page = <ConfirmEmailPage />;
+  } else if (path === "/login") {
+    page = <LoginPage />;
+  }
+
+  return <Suspense fallback={<RouteLoading />}>{page}</Suspense>;
+};
+
+export const App = () => (
+  <I18nProvider>
+    <Routes />
+  </I18nProvider>
+);

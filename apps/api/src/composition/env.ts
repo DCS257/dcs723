@@ -38,6 +38,19 @@ const optionalPostgresUrl = z.preprocess(
   postgresUrlSchema.optional(),
 );
 
+const httpUrlSchema = z
+  .string()
+  .url()
+  .refine((value) => /^https?:\/\//.test(value), {
+    message: "debe ser una URL HTTP(S)",
+  });
+
+const smtpSecureSchema = z
+  .enum(["true", "false", "starttls", "implicit"])
+  .default("false");
+
+const trustProxySchema = z.string().default("false");
+
 const envSchema = z
   .object({
     NODE_ENV: z
@@ -50,7 +63,24 @@ const envSchema = z
     POSTGRES_PASSWORD: optionalNonEmptyString,
     POSTGRES_DB: optionalNonEmptyString,
     DATABASE_URL: optionalPostgresUrl,
-    CORS_ORIGIN: z.string().default("*"),
+    CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
+
+    RECAPTCHA_SECRET_KEY: optionalNonEmptyString,
+    RECAPTCHA_VERIFY_URL: httpUrlSchema.default(
+      "https://www.google.com/recaptcha/api/siteverify",
+    ),
+    RECAPTCHA_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
+    VITE_RECAPTCHA_SITE_KEY: optionalNonEmptyString,
+
+    SMTP_HOST: optionalNonEmptyString,
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_SECURE: smtpSecureSchema,
+    SMTP_USER: optionalNonEmptyString,
+    SMTP_PASSWORD: optionalNonEmptyString,
+    MAIL_FROM: optionalNonEmptyString,
+    MAIL_TIMEOUT_MS: z.coerce.number().int().positive().default(10000),
+    APP_PUBLIC_URL: z.preprocess(emptyStringToUndefined, httpUrlSchema.optional()),
+    TRUST_PROXY: trustProxySchema,
 
     LOG_LEVEL: z
       .enum([
@@ -100,6 +130,54 @@ const envSchema = z
         message: "DATABASE_URL es obligatoria si POSTGRES_IP no está definida",
       });
     }
+
+    if (data.NODE_ENV !== "test") {
+      const required = [
+        "RECAPTCHA_SECRET_KEY",
+        "VITE_RECAPTCHA_SITE_KEY",
+        "SMTP_HOST",
+        "SMTP_USER",
+        "SMTP_PASSWORD",
+        "MAIL_FROM",
+        "APP_PUBLIC_URL",
+      ] as const;
+      for (const field of required) {
+        if (data[field] === undefined) {
+          ctx.addIssue({
+            code: "custom",
+            path: [field],
+            message: `${field} es obligatoria fuera de test`,
+          });
+        }
+      }
+    }
+
+    if (data.NODE_ENV === "staging" || data.NODE_ENV === "production") {
+      if (data.CORS_ORIGIN === "*") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["CORS_ORIGIN"],
+          message: "CORS_ORIGIN no puede ser * fuera de local",
+        });
+      }
+      if (data.SMTP_SECURE === "false") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["SMTP_SECURE"],
+          message: "SMTP_SECURE debe habilitar TLS fuera de local",
+        });
+      }
+    }
+
+    const trustProxy = data.TRUST_PROXY.trim().toLowerCase();
+    if (trustProxy === "true" || trustProxy === "*") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["TRUST_PROXY"],
+        message:
+          "TRUST_PROXY no puede confiar en todos los proxies; indica false, un número de saltos o proxies concretos",
+      });
+    }
   });
 
 export type Env = {
@@ -107,6 +185,19 @@ export type Env = {
   port: number;
   databaseUrl: string;
   corsOrigin: string;
+  recaptchaSecretKey: string | undefined;
+  recaptchaVerifyUrl: string;
+  recaptchaTimeoutMs: number;
+  recaptchaSiteKey: string | undefined;
+  smtpHost: string | undefined;
+  smtpPort: number;
+  smtpSecure: z.infer<typeof envSchema>["SMTP_SECURE"];
+  smtpUser: string | undefined;
+  smtpPassword: string | undefined;
+  mailFrom: string | undefined;
+  mailTimeoutMs: number;
+  appPublicUrl: string | undefined;
+  trustProxy: boolean | number | string;
   logLevel: z.infer<typeof envSchema>["LOG_LEVEL"];
   logServiceName: string;
   logDir: string;
@@ -131,6 +222,20 @@ const buildDatabaseUrl = (data: z.infer<typeof envSchema>): string => {
   return data.DATABASE_URL ?? "";
 };
 
+const parseTrustProxy = (
+  value: string,
+): boolean | number | string => {
+  const trimmed = value.trim();
+  const lowered = trimmed.toLowerCase();
+  if (lowered === "" || lowered === "false") {
+    return false;
+  }
+  if (/^\d+$/.test(trimmed)) {
+    return Number(trimmed);
+  }
+  return trimmed;
+};
+
 /**
  * Valida y normaliza las variables de entorno.
  * Se exporta para poder probar el esquema sin depender del entorno global.
@@ -149,6 +254,22 @@ export const parseEnv = (source: NodeJS.ProcessEnv = process.env): Env => {
     port: data.API_PORT,
     databaseUrl: buildDatabaseUrl(data),
     corsOrigin: data.CORS_ORIGIN,
+    recaptchaSecretKey: data.RECAPTCHA_SECRET_KEY,
+    recaptchaVerifyUrl: data.RECAPTCHA_VERIFY_URL,
+    recaptchaTimeoutMs: data.RECAPTCHA_TIMEOUT_MS,
+    recaptchaSiteKey: data.VITE_RECAPTCHA_SITE_KEY,
+    smtpHost: data.SMTP_HOST,
+    smtpPort: data.SMTP_PORT,
+    smtpSecure: data.SMTP_SECURE,
+    smtpUser: data.SMTP_USER,
+    smtpPassword: data.SMTP_PASSWORD,
+    mailFrom: data.MAIL_FROM,
+    mailTimeoutMs: data.MAIL_TIMEOUT_MS,
+    appPublicUrl:
+      data.APP_PUBLIC_URL === undefined
+        ? undefined
+        : data.APP_PUBLIC_URL.replace(/\/+$/, ""),
+    trustProxy: parseTrustProxy(data.TRUST_PROXY),
     logLevel: data.LOG_LEVEL,
     logServiceName: data.LOG_SERVICE_NAME,
     logDir: data.LOG_DIR,

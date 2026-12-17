@@ -1,0 +1,30 @@
+:root {
+  --ink: #221c35;
+  --muted: #5b5470;
+  --paper: #f1eef9;
+  --surface: #ffffff;
+  --border: #837c97;
+  --border-soft: #ddd6ea;
+  --brand-panel: #241a4d;
+  --brand-text: #f2eeff;
+  --brand-muted: #c3b9e6;
+  --accent: #f2a65a;
+  --primary: #3b2e8c;
+  --primary-hover: #2e2470;
+  --on-primary: #ffffff;
+  --focus: #0b5fff;
+  --error: #b42318;
+  --error-bg: #fdecea;
+  --placeholder: #6f6885;
+  --captcha-surface: #fbfbfb;
+  --captcha-border: #c9c9c9;
+  --captcha-text: #5b6670;
+  --captcha-text-strong: #3d4852;
+  --step-ring: rgba(230,241,245,.35);
+  --brand-glow: radial-gradient(circle, rgba(242,166,90,.22), transparent 68%);
+  --chart-grid: rgba(230,241,245,.12);
+  --radius: 10px;
+  --radius-captcha: 6px;
+  --font-display: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+  --font-ui: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+}
