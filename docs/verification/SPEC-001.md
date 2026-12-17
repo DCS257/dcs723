@@ -243,3 +243,186 @@ ninguna tarea ni historia a `Done`.
 
 - **Aprobado por:** pendiente (no solicitada; veredicto `NO CONFORME`) ·
   **Fecha:** pendiente
+
+## Ejecución 2026-12-17 — Re-verificación de Fase 6 tras corregir F-2
+
+- **Veredicto:** **NO CONFORME** (sin defecto funcional ni de seguridad abierto;
+  quedan criterios del plan sin verificar: presupuesto de scrypt contra el
+  entorno de referencia y Lighthouse LCP/CLS/INP; además `pnpm lint` y
+  `pnpm typecheck` no son ejecutables por este rol). Detalle en §Conclusión.
+- **Cambio verificado:** commit `0e37caf` (`fix(MOD-001): hacer configurable la
+  CSP connect-src de la web`). La CSP de `apps/web/nginx.conf` es plantilla con
+  `connect-src ${CSP_CONNECT_SRC}`; `apps/web/Dockerfile` la copia a
+  `/etc/nginx/templates/default.conf.template` con valor por defecto
+  `'self' https://www.google.com`; `docker-compose.yml` y `scripts/e2e.sh`
+  inyectan el origen de la API; `reference-proxy.conf` y `.env.example` usan la
+  misma variable; nueva prueba `apps/web/tests/design/csp-config.test.ts`
+  (6 pruebas).
+
+### Comandos ejecutados
+
+- `pnpm test` → exit 0. `packages/contracts`: 26/26; `apps/api`: 179/179;
+  `apps/web`: 97/97 (12 archivos, incluida `csp-config.test.ts` 6/6). Total
+  **302 pruebas en verde**.
+- `pnpm test:coverage` → exit 0. API: 95,68 % líneas/statements · 86,57 % ramas
+  · 91,55 % funciones. Web: 94,15 % líneas/statements · 89,89 % ramas ·
+  91,54 % funciones. Umbrales superados sin rebajarlos; bases PostgreSQL 16
+  reales recreadas y migraciones aplicadas/revertidas.
+- `pnpm e2e` → exit 0. **10/10 pruebas en verde** (4,6 s), incluidas
+  `health.spec.ts::la CSP de la web permite llamar a la API configurada
+  (connect-src)` y los flujos P-01/P-02 que antes fallaban.
+- `pnpm lint` y `pnpm typecheck` → **no ejecutables por este rol**: la política
+  de permisos de `sdd-test-engineer` sigue rechazando ambos comandos
+  (`Permission denied: shell`). El implementer reporta ambos en verde, pero no
+  es evidencia ejecutada por el test-engineer; queda pendiente su ejecución por
+  el orchestrator.
+
+### Estado de F-2
+
+**F-2 CERRADO con evidencia.**
+- La plantilla de `apps/web/nginx.conf` sustituye `connect-src ${CSP_CONNECT_SRC}`
+  en las dos cabeceras CSP (servidor y `/assets/`); el Dockerfile define el
+  valor por defecto seguro y no incluye `localhost`; `docker-compose.yml` añade
+  `http://localhost:3000` y `scripts/e2e.sh` añade
+  `http://localhost:${API_PORT}`; `reference-proxy.conf` y `.env.example` usan
+  la misma variable.
+- `apps/web/tests/design/csp-config.test.ts` (6 pruebas) pasa en `pnpm test`.
+- `apps/web/tests/design/deployment-config.test.ts` (3 pruebas) sigue pasando.
+- En `pnpm e2e`, la prueba dedicada obtiene `fetch(http://localhost:3100/api/v1/health)`
+  desde la página servida con resultado `200 ok`, y las 4 pruebas de flujo que
+  antes fallaban (alta P-01, 409 P-01, confirmación P-02 y enlace ya utilizado)
+  pasan. Sin mensajes de violación de CSP.
+
+### Matriz de cobertura actualizada
+
+| CA | Resultado | Evidencia principal (ejecución 2026-12-17, re-verificación) |
+|---|---|---|
+| CA-1 | CONFORME | Integración `registration-flow.test.ts::CA-1` + E2E `registration.spec.ts::P-01: envía el alta…` (pasa) |
+| CA-2 | CONFORME | `registration-validation.test.ts`, `email.test.ts`, integración `CA-2`, `RegisterPage.test.tsx`, `openapi-contract.test.ts`, E2E validación P-01 |
+| CA-3 | CONFORME | Integración `CA-3 y CA-4` + E2E `P-01: muestra la alerta 409…` (pasa) |
+| CA-4 | CONFORME | Integración `CA-3 y CA-4` (mismo 409 para `pending` y `active`; sin reenvío) |
+| CA-5 | CONFORME | Integración `CA-5`, `email.test.ts`, `RegisterPage.test.tsx` |
+| CA-6 | CONFORME | Integración `CA-6`, `password-policy.test.ts`, `RegisterPage.test.tsx` |
+| CA-7 | CONFORME | Integración `CA-7`, `RegisterPage.test.tsx` |
+| CA-8 | CONFORME | `RegisterPage.test.tsx` + E2E `P-01: valida en cliente, alterna la visibilidad…` (pasa) |
+| CA-9 | CONFORME | `google-recaptcha-verifier.test.ts`, integración `CA-9` (stub `siteverify`), `CaptchaWidget.test.tsx` |
+| CA-10 | CONFORME | Integración `CA-10` (IP, correo y ventana) + `pg-registration-rate-limiter.test.ts` |
+| CA-11 | CONFORME | Integración `CA-11` + E2E `P-02: no llama a la API…` (pasa) |
+| CA-12 | CONFORME | Integración `CA-12` + E2E `P-02: enlace ya utilizado…` (pasa) |
+| CA-13 | CONFORME | Integración `CA-13`, `confirm-email.test.ts` |
+| CA-14 | CONFORME | Integración `CA-14`, `ConfirmEmailPage.test.tsx`, `RegisterPage.test.tsx` |
+| CA-15 | CONFORME | `security.test.ts`, integración `CA-15`, `deployment-config.test.ts`, `csp-config.test.ts` |
+| CA-16 | CONFORME | Integración `CA-16`, `scrypt-password-hasher.test.ts` |
+| CA-17 | CONFORME | `messages.test.ts`, páginas P-01/P-02, E2E `P-01: usa inglés con ?lang=en` (pasa) |
+| CA-18 | CONFORME | Integración `CA-18`, `user.test.ts`, contrato sin rutas de administración |
+| CA-19 | CONFORME | Este informe §Seguridad (OWASP 2025/2023, consulta 2026-12-17); F-2 cerrado; sin hallazgos abiertos |
+| CA-20 | CONFORME | Integración `CA-20`, `openapi-contract.test.ts` |
+| CA-21 | CONFORME | Integración `CA-21`, `register-user.test.ts` |
+| CA-22 | CONFORME | Integración `CA-22`, `language.test.ts`, `confirmation-email-template.test.ts`, `openapi-contract.test.ts` |
+
+Criterios sin cobertura: **ninguno** (22/22). Cambio respecto a la ejecución
+anterior: CA-1, CA-3, CA-4, CA-11 y CA-12 pasan de `NO CONFORME` a `CONFORME`
+al quedar cerrado F-2 y en verde los E2E; el resto no cambia.
+
+### Seguridad (OWASP, consulta 2026-12-17)
+
+Sin cambios en el mapeo declarado; se reevalúan las ediciones vigentes
+**OWASP Top 10:2025** y **OWASP API Security Top 10:2023** con la evidencia de
+esta ejecución:
+
+| Requisito | OWASP declarado | Evidencia re-verificada | Verificado |
+|---|---|---|---|
+| REQ-003, REQ-008 | A07:2025; API2:2023 | integración CA-3/CA-4 y E2E 409 P-01 en verde | sí |
+| REQ-009, REQ-015, RT-1 | A04:2025; API2:2023 | integración CA-16 y `scrypt-password-hasher.test.ts` en verde | sí |
+| REQ-016, RT-2 | A04:2025; A02:2025 | `security.test.ts`, CA-15, `deployment-config.test.ts`, `csp-config.test.ts`; E2E de conectividad CSP en verde | sí |
+| REQ-017, RT-4 | A07:2025; API6:2023 | `google-recaptcha-verifier.test.ts`, integración CA-9, `CaptchaWidget.test.tsx` | sí |
+| REQ-018, RT-5 | API4:2023; A07:2025 | integración CA-10 y `pg-registration-rate-limiter.test.ts`; 429/Retry-After | sí |
+| REQ-019, RT-6 | A07:2025; API2:2023 | integración CA-1/CA-11/CA-12 sin `Set-Cookie` ni sesión; aplica a MOD-002 | sí (alcance MOD-001) |
+| REQ-020, RT-3 | Todas las vigentes; declaradas A02/A04/A07:2025 y API2/API4/API6:2023 | Esta sección fechada; F-2 cerrado; sin hallazgos abiertos | sí |
+
+### Conformidad visual
+
+Se re-ejecutó E2E en Chromium: 320 px sin scroll horizontal en P-01 y P-02,
+objetivos táctiles ≥44×44 px, foco visible (`outline` sólido ≥2 px), contraste
+de título y botón ≥4,5:1, `lang` es/en sincronizado, y capturas regeneradas en
+`docs/verification/evidence/mod-001-{register,confirm}-{320,desktop}.png`. Los
+28 tokens de `system.md` v1.2 y los ratios declarados siguen verificados por
+`Conformance.test.tsx` (en verde en `pnpm test` y `pnpm test:coverage`). No hay
+cambios de diseño en la corrección de F-2.
+
+### Mediciones y presupuestos vigentes
+
+- **Scrypt (`N=2^15, r=8, p=3`, ADR-0006): NO VERIFICADO contra el presupuesto
+  de referencia ≤250 ms por hash.** En esta re-verificación, en el entorno
+  disponible: `pnpm test` midió mediana 369,5 ms (muestras 367,0–374,2 ms) en la
+  prueba de rendimiento, 355–357 ms en la prueba unitaria y 423,9 ms en el
+  registro del presupuesto unitario; `pnpm test:coverage` midió mediana 408,1 ms
+  (376,0–415,6 ms), 346,6 ms en la unitaria y 403,9 ms en el presupuesto. Rango
+  observado ≈346–424 ms, por encima del umbral de referencia. No se cambian los
+  parámetros de ADR-0006 ni se rebaja el umbral. El plan/arquitectura fija el
+  criterio «en entorno de referencia»/CI, que no está disponible en este rol;
+  sin esa medición el presupuesto no puede declararse `CONFORME`.
+- **Resto de presupuestos de rendimiento (PostgreSQL real, proveedores
+  simulados):** en `pnpm test:coverage`: alta p95/p99 468,02 ms (≤800/≤1500),
+  confirmación p95 3,89 ms (≤300), rate limit p95 5,01 ms (≤50), búsqueda por
+  correo p95 0,99 ms (≤20), 6 consultas/alta (≤6). En `pnpm test`: alta p95/p99
+  411,56 ms, confirmación 3,39 ms, rate limit 4,81 ms, búsqueda 0,85 ms, 6
+  consultas/alta. Todos dentro de presupuesto.
+- **Lighthouse (LCP/CLS/INP): NO VERIFICADO.** No hay Lighthouse ni un entorno
+  de laboratorio móvil controlado en este rol, y no existe evidencia de
+  medición Lighthouse en el repositorio. No se inventan valores. El build de
+  E2E mantiene los chunks gzip: entrada 49,66 KB, `RegisterPage` 4,39 KB,
+  `ConfirmEmailPage` 1,30 KB (≤150 KB gzip). El plan/TASK-023 exige medir y
+  reportar LCP ≤2,5 s, CLS ≤0,1, INP ≤200 ms en Lighthouse móvil y adjuntar
+  evidencia para Fase 6; falta esa evidencia.
+- **Validación de formulario ≤100 ms:** `Conformance.test.tsx` en verde
+  (mejor de 3 intentos; 19,1 ms en la ejecución con cobertura).
+
+### Desviaciones declaradas
+
+| Id | Norma | Estado en esta ejecución |
+|---|---|---|
+| D-1 | OWASP Top 10:2025 A07 Authentication Failures (máximo 15 caracteres) | Vigente; aceptada por el propietario P-4 (dcs, 2026-12-17) |
+| D-2 | Enumeración de cuentas | Retirada por la decisión P-7 (dcs, 2026-12-17); no vigente |
+| F-2 | OWASP Top 10:2025 A02 Security Misconfiguration (CSP de la web) | **Cerrada** con evidencia (`csp-config.test.ts` 6/6, E2E 10/10, `connect-src` configurable) |
+
+### Fallos / criterios pendientes
+
+- **F-2: cerrado.** Sin defecto funcional ni de seguridad abierto en la
+  verificación ejecutada.
+- **P-1 · Presupuesto de scrypt NO VERIFICADO (dueño: solution-architect /
+  orchestrator).** El criterio ≤250 ms por hash está definido «en entorno de
+  referencia»/CI y este rol no dispone de ese entorno; las mediciones en el
+  entorno local (≈346–424 ms) superan el umbral. Debe medirse en el entorno de
+  referencia o revisarse el presupuesto (ADR-0006 ya prevé revisarlo si la
+  latencia supera el presupuesto). No es un `CA` de SPEC-001, pero es un
+  presupuesto del plan/arquitectura que Fase 6 debía comprobar.
+- **P-2 · Lighthouse LCP/CLS/INP NO VERIFICADO (dueño: implementer / TASK-023,
+  u orchestrator si aporta el entorno de medición).** Falta la medición
+  Lighthouse móvil y su evidencia en el repositorio; no hay herramienta en este
+  rol. Es un presupuesto del plan/TASK-023 que Fase 6 debía comprobar.
+- **Bloqueo de entorno del rol:** `pnpm lint` y `pnpm typecheck` no pueden
+  ejecutarse por la política de permisos de `sdd-test-engineer`; el implementer
+  los reporta en verde. Debe ejecutarlos el orchestrator para cerrar esa
+  evidencia.
+
+### Conclusión
+
+Todos los criterios de aceptación **CA-1–CA-22 quedan `CONFORME`** y `F-2`
+queda **cerrado**: 302 pruebas unitarias/integración/contrato en verde,
+cobertura API 95,68 % líneas / 86,57 % ramas y web 94,15 % / 89,89 %, `pnpm
+test:coverage` en verde y E2E 10/10 en verde con la CSP permitiendo el origen de
+la API. No obstante, el veredicto es **NO CONFORME** porque el plan y la
+arquitectura fijan presupuestos que esta fase debe comprobar y no se han podido
+verificar: el presupuesto de scrypt contra el entorno de referencia (medido
+≈346–424 ms en el entorno disponible frente a ≤250 ms de referencia, sin
+entorno de referencia accesible) y los presupuestos Lighthouse LCP/CLS/INP (sin
+medición ni evidencia). A ellos se suma que `pnpm lint` y `pnpm typecheck` no
+son ejecutables por este rol. No se declara `CONFORME` con criterios del plan
+sin verificar; no hay que reintroducir F-2.
+
+Tablero (R-7/R-9): US-001 a US-005 se movieron una a una con
+`pnpm taiga:sync status` de `In progress` a `Ready for test` al reanudar la
+fase, releyendo cada cambio; dado el veredicto `NO CONFORME`, se devolvieron una
+a una a `In progress`, también releídas. No se movió ninguna tarea ni historia
+a `Done`.
