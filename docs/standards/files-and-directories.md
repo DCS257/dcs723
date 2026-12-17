@@ -55,7 +55,7 @@ Reglas:
 | --- | --- | --- |
 | Documento | `kebab-case.md` | `logging-strategy.md` |
 | ADR | `NNNN-english-kebab.md` | `0004-naming-conventions.md` |
-| Plantilla | `kebab-case.md` | `spec-template.md` |
+| Plantilla | `kebab-case.md` | `especificacion.md` |
 | Estándar | `kebab-case.md` | `files-and-directories.md` |
 
 - `[Revisión]` `NNNN` son cuatro dígitos correlativos y no se reutilizan.
@@ -63,28 +63,36 @@ Reglas:
   `0004-naming-conventions.md` → `# ADR 0004: ...`.
 - `[Revisión]` Los ADR son archivos planos en `docs/adr/`. No se agrupan en
   carpetas porque son registros inmutables, no unidades de trabajo.
+- `[Revisión]` La ficha del módulo vive en
+  `docs/requirements/MOD-<NNN>-<slug>.md`. Es la excepción a `kebab-case` por el
+  identificador.
+- `[Revisión]` El diseño funcional vive en `docs/design/MOD-<NNN>-<slug>.md`.
 - `[Revisión]` El paquete UX/UI aprobado vive en `docs/design/prototypes/`:
   `README.md` (acta), `system.md` (sistema visual normativo), `system.html`
   opcional (vista previa no normativa) y las pantallas HTML en inglés
-  `kebab-case`. Los HTML son referencia, no código de producción: `apps/` y
-  `packages/` no los importan.
+  `kebab-case`.
+- `[Revisión]` Los HTML de `docs/design/prototypes/` son referencia de UX/UI, no
+  código de producción: `apps/` y `packages/` no los importan ni dependen de
+  ellos.
 
 ## Especificaciones
 
-- `[Revisión]` Cada spec vive en su propia carpeta:
-  `specs/NNNN-english-kebab/`.
-- `[Revisión]` La carpeta contiene obligatoriamente:
+- `[Revisión]` Cada especificación es **un archivo**:
+  `specs/SPEC-<NNN>-<slug>.md`, escrito con `docs/templates/especificacion.md`.
+- `[Revisión]` `NNN` son tres dígitos correlativos y **no se reutilizan** aunque
+  la especificación se descarte (R-11 de `docs/gobernanza.md`).
+- `[Revisión]` El plan técnico vive aparte, en `docs/plan/SPEC-<NNN>.md`, escrito
+  con `docs/templates/plan.md`. No se escribe plan sin especificación aprobada.
+- `[Revisión]` Las tareas no se mantienen como lista en el repositorio: son la
+  tabla del plan y, una vez publicadas, elementos de Taiga con su `ref` en
+  `.taiga/state.json`.
+- `[Revisión]` Motivo de esta estructura: ver
+  `docs/adr/0005-estructura-de-especificaciones.md`.
 
-  | Archivo | Responde a |
-  | --- | --- |
-  | `spec.md` | Qué debe pasar: contexto, alcance, comportamiento y criterios de aceptación. |
-  | `plan.md` | Cómo se hará: diseño técnico, capas, alternativas, riesgos y verificación. |
-  | `tasks.md` | Qué falta: tareas `T-N` enlazadas a los criterios `CA-N` y su evidencia. |
+## Contratos
 
-- `[Revisión]` `NNNN` son cuatro dígitos correlativos. El campo
-  `Identificador: SPEC-NNNN` de `spec.md` coincide con el número de la carpeta.
-- `[Revisión]` Las plantillas de los tres archivos están en `docs/templates/`:
-  `spec-template.md`, `plan-template.md` y `tasks-template.md`.
+- `[Revisión]` El contrato OpenAPI vive en `packages/contracts/openapi.yaml`. Lo
+  crea el arquitecto en la Fase 3 y el implementer lo mantiene sincronizado.
 
 ## Verificación
 

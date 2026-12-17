@@ -7,8 +7,9 @@ Monorepo gestionado con pnpm que incluye:
 - **Frontend** (`apps/web`): React + Vite + TypeScript.
 - **Backend** (`apps/api`): Node.js + Express + TypeScript (API REST).
 - **Base de datos** (`packages/database`): PostgreSQL con migraciones versionadas (`node-pg-migrate`).
-- **Documentación** (`docs/`): constitución del proyecto y plantillas.
+- **Documentación** (`docs/`): constitución, gobernanza, estándares y plantillas.
 - **Especificaciones** (`specs/`): desarrollo guiado por especificaciones (SDD).
+- **Runbook** (`runbook/`): procedimientos de git, Taiga, base de datos y verificación.
 
 ## Estructura
 
@@ -17,10 +18,16 @@ Monorepo gestionado con pnpm que incluye:
 | `apps/web` | Frontend React + Vite. |
 | `apps/api` | API REST con Express. |
 | `packages/database` | Migraciones y acceso a PostgreSQL. |
-| `docs/` | Constitución, estándares, ADRs y plantillas de documentación. |
+| `AGENTS.md` | Agentes, puertas y fases del ciclo SDD. |
+| `docs/constitution.md` | Invariantes técnicos (propiedad del proyecto). |
+| `docs/gobernanza.md` | Reglas operativas con su incidente y contexto vigente. |
 | `docs/standards/` | Convenciones de nombres de código, archivos y base de datos. |
+| `docs/adr/` | Decisiones arquitectónicas. |
+| `docs/requirements/` | Inventario de módulos, glosario y reglas transversales. |
+| `docs/templates/` | Plantillas de los artefactos de cada fase. |
+| `runbook/` | Cómo se ejecuta y se comprueba cada procedimiento. |
 | `specs/` | Especificaciones funcionales y técnicas. |
-| `scripts/` | Utilidades de entorno y SonarQube. |
+| `scripts/` | Utilidades de entorno, Taiga, gobernanza y SonarQube. |
 
 ## Requisitos
 
@@ -111,6 +118,8 @@ La decisión arquitectónica está registrada en
 
 
 | `pnpm sonar` | Ejecuta el análisis completo de SonarQube. |
+| `pnpm taiga:sync` | Sincroniza historias y tareas con Taiga (capa única del repositorio). |
+| `pnpm gobernanza:informe` | Informa del presupuesto de reglas de gobernanza (no bloquea). |
 
 
 ## Git hooks (Husky)
@@ -327,8 +336,11 @@ En GitLab CI configura `SONAR_HOST_URL` y `SONAR_TOKEN` como variables protegida
 ## Metodología
 
 El proyecto sigue **Spec-Driven Development (SDD)**. La especificación es la
-fuente de verdad y el código implementa lo especificado. Consulta
-`docs/constitution.md` antes de contribuir.
+fuente de verdad y el código implementa lo especificado.
+
+Antes de contribuir, lee en este orden: `AGENTS.md`, `docs/constitution.md`,
+`docs/gobernanza.md` y `runbook/README.md`. Los seis agentes `sdd-*` viven en
+`.opencode/agents/` y aplican las puertas descritas en `AGENTS.md`.
 
 ## Actualizar desde la plantilla
 

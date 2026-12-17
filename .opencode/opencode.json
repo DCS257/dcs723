@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "sdd-orchestrator",
+  "instructions": ["docs/constitution.md", "docs/gobernanza.md"],
+  "permissions": [
+    { "action": "edit", "resource": "AGENTS.md", "effect": "allow" },
+    { "action": "edit", "resource": "**/AGENTS.md", "effect": "allow" },
+    { "action": "edit", "resource": "docs/constitution.md", "effect": "allow" }
+  ]
+}

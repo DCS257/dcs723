@@ -4,10 +4,10 @@
 > obligatorios para todo el equipo y para cualquier agente automatizado que
 > participe en el desarrollo. Su cumplimiento es requisito para fusionar cambios.
 
-- **Versión:** 1.6.0
+- **Versión:** 1.0.0
 - **Proyecto:** dcs723
 - **Estado:** Vigente
-- **Última actualización:** 2026-12-12
+- **Última actualización:** 2026-12-17
 
 ---
 
@@ -104,9 +104,11 @@ Todo trabajo sigue este orden:
 - Los cambios en el comportamiento deben reflejarse primero en la especificación.
 - Cada tarea debe poder rastrearse hasta una especificación (trazabilidad
   bidireccional).
-- Las especificaciones usan los formatos de `docs/templates/` y se organizan en
-  `specs/NNNN-english-kebab/` con `spec.md`, `plan.md` y `tasks.md`, según
-  `docs/standards/files-and-directories.md`.
+- Cada especificación es un archivo `specs/SPEC-<NNN>-<slug>.md`, escrito con
+  `docs/templates/especificacion.md`. Su plan técnico vive en
+  `docs/plan/SPEC-<NNN>.md`, escrito con `docs/templates/plan.md`. Las tareas son
+  la tabla del plan y, una vez publicadas, elementos de Taiga. Estructura
+  decidida en `docs/adr/0005-estructura-de-especificaciones.md`.
 
 ---
 
@@ -351,7 +353,8 @@ Todo trabajo sigue este orden:
 
 ### 14.1 Git
 
-- Rama principal protegida (`main`); cambios vía pull request.
+- Rama de integración y por defecto protegida (`develop`); cambios vía pull request.
+  `master` queda como rama de liberación.
 - **Conventional Commits** obligatorios (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
 - Ramas descriptivas: `feat/…`, `fix/…`, `docs/…`.
 - PRs pequeños, enfocados y con descripción; requieren revisión.

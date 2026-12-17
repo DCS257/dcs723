@@ -26,7 +26,9 @@
     "sonar:coverage": "bash scripts/generate-sonar-coverage.sh",
     "lint:sonar": "mkdir -p coverage && (eslint --no-error-on-unmatched-pattern \"apps/api/src/**/*.{ts,tsx}\" \"apps/web/src/**/*.{ts,tsx}\" \"apps/api/tests/**/*.{ts,tsx}\" \"apps/web/tests/**/*.{ts,tsx}\" \"packages/database/migrations/**/*.js\" \"scripts/**/*.cjs\" -f json -o coverage/eslint-report.json || [ $? -eq 1 ])",
     "lint:sonar:convert": "node scripts/eslint-to-sonar.cjs",
-    "sonar": "pnpm run sonar:clean && pnpm run lint:sonar && pnpm run lint:sonar:convert && pnpm run test:coverage && pnpm run sonar:coverage && bash scripts/sonar-scan.sh"
+    "sonar": "pnpm run sonar:clean && pnpm run lint:sonar && pnpm run lint:sonar:convert && pnpm run test:coverage && pnpm run sonar:coverage && bash scripts/sonar-scan.sh",
+    "taiga:sync": "node --env-file-if-exists=.env scripts/taiga-sync.mjs",
+    "gobernanza:informe": "node scripts/gobernanza.mjs"
   },
   "devDependencies": {
     "eslint": "^10.14.0",

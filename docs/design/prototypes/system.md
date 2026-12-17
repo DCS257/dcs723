@@ -7,7 +7,7 @@
 Precedencia ante conflicto: diseño funcional (textos, estados y criterios de
 aceptación) > este sistema (apariencia) > prototipos (nunca mandan). Este
 documento es la fuente normativa de la apariencia; `system.html`, si existe, es
-solo una vista previa. Rellénalo con `docs/templates/visual-system-template.md`.
+solo una vista previa. Rellénalo con `docs/templates/sistema-visual.md`.
 
 ## Tokens
 
