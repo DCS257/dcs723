@@ -6,10 +6,12 @@
   "exports": {
     "./registration-validation": {
       "types": "./src/registration-validation.ts",
-      "default": "./src/registration-validation.ts"
+      "import": "./dist/registration-validation.js",
+      "default": "./dist/registration-validation.js"
     }
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -1,6 +1,14 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@dcs723/contracts/registration-validation": fileURLToPath(
+        new URL("../../packages/contracts/src/registration-validation.ts", import.meta.url),
+      ),
+    },
+  },
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],

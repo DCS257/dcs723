@@ -18,13 +18,17 @@ COPY apps/web/package.json apps/web/
 COPY apps/e2e/package.json apps/e2e/
 COPY apps/api/package.json apps/api/
 COPY packages/database/package.json packages/database/
+COPY packages/contracts/package.json packages/contracts/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
 
 COPY . .
+RUN pnpm --filter @dcs723/contracts build
 # Las variables VITE_* se hornean en el bundle en tiempo de build.
 ARG VITE_API_URL
-ENV VITE_API_URL=${VITE_API_URL}
+ARG VITE_RECAPTCHA_SITE_KEY
+ENV VITE_API_URL=${VITE_API_URL} \
+    VITE_RECAPTCHA_SITE_KEY=${VITE_RECAPTCHA_SITE_KEY}
 RUN pnpm --filter @dcs723/web build
 
 # ---------- Etapa de runtime: Nginx sirviendo los estáticos ----------
