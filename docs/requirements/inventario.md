@@ -8,7 +8,7 @@
 
 | MOD | Nombre | Estado | Aprobado por | Fecha |
 |---|---|---|---|---|
-| MOD-001 | Módulo de Registro | En alcance | dcs | 2026-12-17 |
+| MOD-001 | Módulo de Registro | Especificado | dcs | 2026-12-17 |
 | MOD-002 | Módulo de Login | Detectado | — | — |
 | MOD-003 | Módulo de Recuperar contraseña | Detectado | — | — |
 | MOD-004 | Configuración | Detectado | — | — |
