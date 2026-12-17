@@ -1,5 +1,18 @@
 # Base de datos
 
+## Configuración de conexión
+
+La API y las migraciones construyen la URL de conexión con
+`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_IP`, `POSTGRES_PORT` y
+`POSTGRES_DB` cuando `POSTGRES_IP` está definida. `DATABASE_URL` solo se usa
+como override si `POSTGRES_IP` está vacía.
+
+`POSTGRES_IP` es la IP o host del servidor PostgreSQL: `db` dentro de Docker
+Compose, una IP/host externo en otros entornos y `localhost` si la API o las
+migraciones se ejecutan directamente en el host (por ejemplo, `pnpm dev` o
+`pnpm db:migrate`). `POSTGRES_HOST_PORT` es únicamente el puerto publicado en el
+host por el servicio `db` de `docker-compose.yml`.
+
 ## Crear una migración
 
     pnpm --filter @dcs723/database migrate:create <nombre>

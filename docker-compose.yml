@@ -14,7 +14,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB en .env}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -30,7 +30,12 @@ services:
       context: .
       dockerfile: packages/database/Dockerfile
     environment:
-      DATABASE_URL: ${DATABASE_URL:?define DATABASE_URL en .env}
+      DATABASE_URL: ${DATABASE_URL:-}
+      POSTGRES_IP: ${POSTGRES_IP:-}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB en .env}
     depends_on:
       db:
         condition: service_healthy
@@ -45,7 +50,12 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       API_PORT: 3000
-      DATABASE_URL: ${DATABASE_URL:?define DATABASE_URL en .env}
+      DATABASE_URL: ${DATABASE_URL:-}
+      POSTGRES_IP: ${POSTGRES_IP:-}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB en .env}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LOG_SERVICE_NAME: ${LOG_SERVICE_NAME:-dcs723}

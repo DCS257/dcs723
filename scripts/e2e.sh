@@ -35,7 +35,9 @@ fi
 export COMPOSE_PROJECT_NAME="$(basename "$PWD")-e2e"
 export WEB_PORT="${E2E_WEB_PORT:-8180}"
 export API_PORT="${E2E_API_PORT:-3100}"
-export POSTGRES_PORT="${E2E_DB_PORT:-5532}"
+export POSTGRES_IP="db"
+export POSTGRES_PORT="5432"
+export POSTGRES_HOST_PORT="${E2E_DB_PORT:-5532}"
 
 # VITE_API_URL se hornea en build: el navegador del host llama al API por su
 # puerto publicado, no por el nombre de servicio interno.
@@ -62,7 +64,7 @@ if [ -n "$(docker compose -p "$COMPOSE_PROJECT_NAME" ps -q 2>/dev/null)" ]; then
   exit 1
 fi
 
-for port in "$WEB_PORT" "$API_PORT" "$POSTGRES_PORT"; do
+for port in "$WEB_PORT" "$API_PORT" "$POSTGRES_HOST_PORT"; do
   if port_in_use "$port"; then
     echo "error: el puerto $port ya está en uso." >&2
     echo "       Libera el puerto o define E2E_WEB_PORT/E2E_API_PORT/E2E_DB_PORT." >&2
