@@ -30,16 +30,17 @@ proyecto ya tiene.
 | `In progress` | Fase 5 en curso |
 | `Ready for test` | Fase 6 en curso |
 | `Done` | verificación `CONFORME` |
-| `Archived` | publicada y fuera de alcance |
+| `Archived` | entregada (Puerta 5 aprobada) o publicada y fuera de alcance |
 
 Límite de trabajo en curso: **un corte de implementación activo**. Las historias
 que el corte toca pasan a `In progress`; las demás permanecen en `Ready`. Un corte
 puede abrir varias historias si las dependencias cruzan historias.
 
-Quién mueve: el `orchestrator` publica en la Fase 4; el `implementer` mueve las
-tarjetas que su trabajo cierra; el `test-engineer` mueve la historia según su
-veredicto. Nadie mueve a mano en la interfaz, y una tarjeta sin mover no se cita
-como prueba de avance.
+Quién mueve: el `orchestrator` publica en la Fase 4 y, al aprobarse la Puerta 5,
+mueve las historias del módulo a `Archived`; el `implementer` mueve las tarjetas
+que su trabajo cierra; el `test-engineer` mueve la historia según su veredicto.
+Nadie mueve a mano en la interfaz, y una tarjeta sin mover no se cita como prueba
+de avance.
 
 ## Publicar
 
