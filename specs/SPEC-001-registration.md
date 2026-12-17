@@ -64,7 +64,11 @@ no existen usuarios para Login ni para los módulos privados.
 2. El usuario puede alternar la visibilidad de la contraseña y de su
    confirmación (mostrar/ocultar).
 3. El sistema valida, sin normalizar el correo:
-   - formato válido de correo electrónico;
+   - formato válido de correo electrónico mediante validación pragmática (no
+     RFC 5322 completa): sin espacios, una sola `@`, parte local y dominio con
+     formato razonable y longitud máxima acotada (p. ej. 254 caracteres); la
+     regla exacta se concreta en el contrato OpenAPI de Fase 3a y se aplica
+     igual en frontend y backend;
    - que el correo, comparado literalmente, no esté ya registrado (ni en estado
      `activo` ni en estado `pendiente`);
    - que la contraseña tenga entre 8 y 15 caracteres (longitud en caracteres) e
@@ -82,7 +86,10 @@ no existen usuarios para Login ni para los módulos privados.
    tipo `trader` y estado `pendiente`, almacena la contraseña mediante hash
    específico para contraseñas con sal única y parámetros de coste seguros, y
    envía un correo de confirmación con enlace.
-7. El alta no crea sesión ni cookie de sesión.
+7. Si el envío del correo de confirmación falla tras intentar crear la cuenta, se
+   revierte/compensa el alta: no se consolida ninguna cuenta `pendiente` y se
+   devuelve un error para que el usuario reintente.
+8. El alta no crea sesión ni cookie de sesión.
 
 Si alguna validación falla, no se crea la cuenta y se informa al usuario del
 error correspondiente. Cuando el correo ya está registrado (activo o pendiente),
@@ -118,17 +125,23 @@ técnico se definen en Fase 3):
 
 - **Alta de cuenta**: operación que recibe correo electrónico, contraseña,
   confirmación de contraseña y token de CAPTCHA; devuelve resultado de éxito (sin
-  sesión) o error de validación. Debe contemplar errores de formato de correo,
-  correo ya existente (mensaje genérico), contraseña no válida, confirmación no
-  coincidente, CAPTCHA inválido y límite de intentos excedido. El formato de
-  error sigue el formato unificado de la constitución (§11).
+  sesión) o error de validación. Debe contemplar errores de formato de correo
+  (validación pragmática no RFC 5322: sin espacios, una sola `@`, parte local y
+  dominio con formato razonable y longitud máxima acotada; regla exacta en el
+  contrato OpenAPI de Fase 3a, igual en frontend y backend), correo ya existente
+  (mensaje genérico), contraseña no válida, confirmación no coincidente, CAPTCHA
+  inválido, límite de intentos excedido y fallo del envío del correo de
+  confirmación (que revierte/compensa el alta y devuelve error para reintentar).
+  El formato de error sigue el formato unificado de la constitución (§11).
 - **Confirmación de correo**: operación que recibe el enlace/token de
   confirmación y activa la cuenta; debe distinguir enlace válido, enlace ya
   utilizado y enlace no válido, sin crear sesión.
 - **Datos persistidos**: cuenta de usuario con correo electrónico, hash de
   contraseña con sal y parámetros de coste, tipo de usuario, estado
   (`pendiente`/`activo`) y token de confirmación de un solo uso sin caducidad.
-- **Correo saliente**: envío del correo de confirmación con el enlace.
+- **Correo saliente**: envío del correo de confirmación con el enlace. Si el
+  envío falla, el alta se revierte/compensa y no se consolida ninguna cuenta
+  `pendiente`.
 - **Sin cambios contractuales** en otros módulos; MOD-002 y los módulos privados
   dependen de cuentas en estado `activo`.
 
@@ -141,8 +154,11 @@ técnico se definen en Fase 3):
   sin iniciar sesión. (REQ-001, REQ-007, REQ-009, REQ-010, REQ-012, REQ-013,
   REQ-015, REQ-017; RB-5)
 - [ ] CA-2: Dado un visitante, cuando intenta registrarse con un correo con
-  formato inválido, entonces el sistema muestra un error de correo no válido y no
-  crea la cuenta. (REQ-002, REQ-008)
+  formato inválido según la validación pragmática (con espacios, sin exactamente
+  una `@`, con parte local o dominio de formato no razonable o que excede la
+  longitud máxima acotada), entonces el sistema muestra un error de correo no
+  válido y no crea la cuenta, con la misma regla en frontend y backend.
+  (REQ-002, REQ-008)
 - [ ] CA-3: Dado un correo ya registrado y activo, cuando un visitante intenta
   registrarse con ese correo, entonces el sistema rechaza el registro con un
   mensaje genérico que no revela que el correo existe y no crea una cuenta nueva.
@@ -210,11 +226,18 @@ técnico se definen en Fase 3):
   operaciones, entonces no ofrece importación desde brókeres ni gestión de
   operaciones (el registro de operaciones v1 es manual y la importación es futura
   v2). (RB-6)
+- [ ] CA-21: Dado un visitante con datos válidos y CAPTCHA superado, cuando el
+  envío del correo de confirmación falla después de intentar crear la cuenta,
+  entonces el alta se revierte/compensa, no se consolida ninguna cuenta
+  `pendiente` y el sistema devuelve un error para que el usuario reintente.
+  (REQ-001, REQ-009, REQ-010)
 
 ## Casos límite y errores
 
-- Correo con formato inválido (incluidos espacios al inicio o al final, que no se
-  recortan): error de validación, sin creación de cuenta.
+- Correo con formato inválido según la validación pragmática (incluidos espacios
+  al inicio o al final, que no se recortan; correo sin exactamente una `@`; parte
+  local o dominio de formato no razonable; o longitud superior al máximo
+  acotado): error de validación, sin creación de cuenta.
 - Correo ya registrado en estado `activo` o `pendiente`: mismo rechazo con
   mensaje genérico que no revela existencia; no se crea cuenta ni se reenvía
   confirmación.
@@ -231,16 +254,26 @@ técnico se definen en Fase 3):
 - Enlace de confirmación usado mucho tiempo después: válido si no se ha usado
   antes (sin caducidad).
 - Error en una validación: no se crea la cuenta; se informa el error al usuario.
-- Ver OQ-1 sobre fallo del envío del correo tras crear la cuenta.
+- Fallo del envío del correo de confirmación tras intentar crear la cuenta: se
+  revierte/compensa el alta, no se consolida ninguna cuenta `pendiente` y se
+  devuelve un error para que el usuario reintente.
 
 ## Preguntas abiertas
 
-- [ ] OQ-1: Si el envío del correo de confirmación falla después de crear la
+- [x] OQ-1: Si el envío del correo de confirmación falla después de crear la
   cuenta, ¿se conserva la cuenta en estado `pendiente` (sin reenvío disponible) o
   se revierte el alta? — Bloquea: CA-1, REQ-010 — Responde: propietario (dcs).
-- [ ] OQ-2: ¿Qué definición concreta de «formato válido» de correo electrónico se
+  — **Decisión (dcs, 2026-12-17):** se revierte/compensa el alta: no se
+  consolida ninguna cuenta `pendiente` y se devuelve un error para que el
+  usuario reintente.
+- [x] OQ-2: ¿Qué definición concreta de «formato válido» de correo electrónico se
   adopta (p. ej. RFC 5322 o una validación más simple)? — Bloquea: CA-2, CA-5,
-  REQ-002 — Responde: propietario (dcs) / architect en Fase 3.
+  REQ-002 — Responde: propietario (dcs) / architect en Fase 3. — **Decisión (dcs,
+  2026-12-17):** validación pragmática, no RFC 5322 completa: sin espacios (no
+  se normaliza), una sola `@`, parte local y dominio con formato razonable y
+  longitud máxima acotada (p. ej. 254 caracteres); la regla exacta la concreta el
+  arquitecto en el contrato OpenAPI de Fase 3a y se aplica igual en frontend y
+  backend.
 
 ## Trazabilidad
 
@@ -257,7 +290,7 @@ técnico se definen en Fase 3):
 
 | REQ | Criterios |
 |---|---|
-| REQ-001 | CA-1 |
+| REQ-001 | CA-1, CA-21 |
 | REQ-002 | CA-2, CA-5 |
 | REQ-003 | CA-3, CA-4, CA-5 |
 | REQ-004 | CA-6 |
@@ -265,8 +298,8 @@ técnico se definen en Fase 3):
 | REQ-006 | CA-8 |
 | REQ-007 | CA-1, CA-9 |
 | REQ-008 | CA-2, CA-3, CA-4, CA-6, CA-7, CA-9 |
-| REQ-009 | CA-1, CA-16 |
-| REQ-010 | CA-1, CA-13, CA-14 |
+| REQ-009 | CA-1, CA-16, CA-21 |
+| REQ-010 | CA-1, CA-13, CA-14, CA-21 |
 | REQ-011 | CA-11, CA-12, CA-13 |
 | REQ-012 | CA-1, CA-18 |
 | REQ-013 | CA-1, CA-18 |
