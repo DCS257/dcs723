@@ -7,11 +7,14 @@
 - Integración por módulo, desde `develop`:
   `feat/MOD-<NNN>-<slug>`
 - Una rama por fase, dentro de la anterior:
+  `feat/MOD-<NNN>-fase0-alcance`
   `feat/MOD-<NNN>-fase1-requisitos`
   `feat/MOD-<NNN>-fase2-especificacion`
   `feat/MOD-<NNN>-fase3-arquitectura`
+  `feat/MOD-<NNN>-fase4-publicacion`
   `feat/MOD-<NNN>-fase5-implementacion`   (se puede dividir por TASK)
   `feat/MOD-<NNN>-fase6-verificacion`
+  `feat/MOD-<NNN>-fase7-entrega`
 - Los artefactos de gobierno (`AGENTS.md`, `docs/gobernanza.md`,
   `docs/requirements/inventario.md`, el estado de idempotencia de la integración)
   van a `develop`, no a la rama del módulo.

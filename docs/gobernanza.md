@@ -90,6 +90,14 @@ verificación no lo detectó, porque el diseño funcional no fijaba aspecto y el
 agente designer tenía prohibido el sistema de diseño.
 *Dueño:* designer (revisa y registra), orchestrator (verifica en la puerta).
 
+**R-14 — Cada fase del ciclo se ejecuta en su propia rama
+`feat/MOD-<NNN>-fase<N>-<slug>`, creada antes de producir los artefactos de esa
+fase, según `runbook/git.md`. Los artefactos de gobierno siguen en `develop`.**
+*Incidente:* la Fase 0 se ejecutó sobre `develop` sin rama de fase: la obligación
+solo constaba en `runbook/git.md`, que además no listaba rama para las fases 0, 4
+ni 7, y `docs/gobernanza.md` no la exigía.
+*Dueño:* orchestrator.
+
 ## B. Contexto
 
 ### B.1 Entorno
