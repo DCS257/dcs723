@@ -132,6 +132,9 @@ Procesos cubiertos:
   registro, punto 2; Decisión del propietario P-9 (dcs, 2026-12-17).
 - REQ-014: La interfaz del módulo está disponible en español e inglés. — Fuente:
   `requirements-specification-v0-6.md`, §1 «Información del proyecto».
+- REQ-021: El proceso de registro exige indicar el idioma (`es` o `en`) como
+  parámetro obligatorio, y el correo de confirmación se envía en el idioma del
+  usuario. — Fuente: Decisión del propietario D-3 (dcs, 2026-12-17).
 
 ### No funcionales / seguridad
 
@@ -200,6 +203,9 @@ Procesos cubiertos:
 - US-004: Como usuario con cuenta pendiente, quiero confirmar mi correo desde el
   enlace recibido para activar mi cuenta.
   - Spec: pendiente · Criterios: pendiente · Taiga `ref`: pendiente.
+- US-005: Como visitante, quiero indicar mi idioma (`es` o `en`) al registrarme
+  para recibir el correo de confirmación en ese idioma.
+  - Spec: pendiente · Criterios: pendiente · Taiga `ref`: pendiente.
 
 ## Reglas de negocio
 
@@ -224,6 +230,9 @@ Procesos cubiertos:
   de operaciones; la importación desde brókeres (IBKR, XTB) es futura (v2). — Fuente:
   `requirements-specification-v0-6.md`, §1 «Información del proyecto» (afecta a
   otros módulos; se registra además como `RT-7`).
+- RB-7: El registro exige indicar el idioma (`es` o `en`) como parámetro
+  obligatorio; el correo de confirmación se envía en el idioma del usuario
+  (REQ-021; decisión D-3, dcs, 2026-12-17).
 
 Las reglas que afectan a más de un módulo están en
 `docs/requirements/reglas-transversales.md`.

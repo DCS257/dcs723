@@ -60,7 +60,8 @@ no existen usuarios para Login ni para los módulos privados.
 ### Alta de usuario
 
 1. El visitante introduce en el formulario de registro: correo electrónico,
-   contraseña, confirmación de contraseña y resuelve el CAPTCHA.
+   contraseña, confirmación de contraseña, el idioma (`es` o `en`, parámetro
+   obligatorio) y resuelve el CAPTCHA.
 2. El usuario puede alternar la visibilidad de la contraseña y de su
    confirmación (mostrar/ocultar).
 3. El sistema valida, sin normalizar el correo:
@@ -75,6 +76,7 @@ no existen usuarios para Login ni para los módulos privados.
      incluya al menos una mayúscula, una minúscula, un número y un carácter
      especial (símbolo ASCII imprimible no alfanumérico);
    - que la contraseña y su confirmación coincidan;
+   - que el idioma esté presente y sea `es` o `en`;
    - que el CAPTCHA se haya resuelto correctamente.
 4. El CAPTCHA se valida en el servidor contra Google reCAPTCHA antes de ejecutar
    el alta; el servidor rechaza peticiones sin token, con token expirado o ya
@@ -85,7 +87,8 @@ no existen usuarios para Login ni para los módulos privados.
 6. Superadas todas las validaciones, el sistema crea la cuenta de usuario con
    tipo `trader` y estado `pendiente`, almacena la contraseña mediante hash
    específico para contraseñas con sal única y parámetros de coste seguros, y
-   envía un correo de confirmación con enlace.
+   envía un correo de confirmación con enlace en el idioma indicado por el
+   usuario (`es` o `en`).
 7. Si el envío del correo de confirmación falla tras intentar crear la cuenta, se
    revierte/compensa el alta: no se consolida ninguna cuenta `pendiente` y se
    devuelve un error para que el usuario reintente.
@@ -124,13 +127,14 @@ Necesidades contractuales a nivel funcional (el contrato OpenAPI y el plan
 técnico se definen en Fase 3):
 
 - **Alta de cuenta**: operación que recibe correo electrónico, contraseña,
-  confirmación de contraseña y token de CAPTCHA; devuelve resultado de éxito (sin
-  sesión) o error de validación. Debe contemplar errores de formato de correo
-  (validación pragmática no RFC 5322: sin espacios, una sola `@`, parte local y
-  dominio con formato razonable y longitud máxima acotada; regla exacta en el
-  contrato OpenAPI de Fase 3a, igual en frontend y backend), correo ya existente
-  (mensaje genérico), contraseña no válida, confirmación no coincidente, CAPTCHA
-  inválido, límite de intentos excedido y fallo del envío del correo de
+  confirmación de contraseña, idioma requerido (`es` o `en`) y token de CAPTCHA;
+  devuelve resultado de éxito (sin sesión) o error de validación. Debe contemplar
+  errores de formato de correo (validación pragmática no RFC 5322: sin espacios,
+  una sola `@`, parte local y dominio con formato razonable y longitud máxima
+  acotada; regla exacta en el contrato OpenAPI de Fase 3a, igual en frontend y
+  backend), correo ya existente (mensaje genérico), contraseña no válida,
+  confirmación no coincidente, idioma ausente o con valor distinto de `es`/`en`,
+  CAPTCHA inválido, límite de intentos excedido y fallo del envío del correo de
   confirmación (que revierte/compensa el alta y devuelve error para reintentar).
   El formato de error sigue el formato unificado de la constitución (§11).
 - **Confirmación de correo**: operación que recibe el enlace/token de
@@ -139,20 +143,20 @@ técnico se definen en Fase 3):
 - **Datos persistidos**: cuenta de usuario con correo electrónico, hash de
   contraseña con sal y parámetros de coste, tipo de usuario, estado
   (`pendiente`/`activo`) y token de confirmación de un solo uso sin caducidad.
-- **Correo saliente**: envío del correo de confirmación con el enlace. Si el
-  envío falla, el alta se revierte/compensa y no se consolida ninguna cuenta
-  `pendiente`.
+- **Correo saliente**: envío del correo de confirmación con el enlace en el
+  idioma indicado por el usuario (`es` o `en`). Si el envío falla, el alta se
+  revierte/compensa y no se consolida ninguna cuenta `pendiente`.
 - **Sin cambios contractuales** en otros módulos; MOD-002 y los módulos privados
   dependen de cuentas en estado `activo`.
 
 ## Criterios de aceptación
 
 - [ ] CA-1: Dado un visitante con un correo válido no registrado, una contraseña
-  válida, confirmación coincidente y CAPTCHA superado, cuando envía el registro,
-  entonces se crea la cuenta en estado `pendiente`, de tipo `trader`, con la
-  contraseña almacenada como hash seguro y se envía el correo de confirmación,
-  sin iniciar sesión. (REQ-001, REQ-007, REQ-009, REQ-010, REQ-012, REQ-013,
-  REQ-015, REQ-017; RB-5)
+  válida, confirmación coincidente, idioma `es` o `en` y CAPTCHA superado, cuando
+  envía el registro, entonces se crea la cuenta en estado `pendiente`, de tipo
+  `trader`, con la contraseña almacenada como hash seguro y se envía el correo de
+  confirmación en el idioma indicado, sin iniciar sesión. (REQ-001, REQ-007,
+  REQ-009, REQ-010, REQ-012, REQ-013, REQ-015, REQ-017, REQ-021; RB-5, RB-7)
 - [ ] CA-2: Dado un visitante, cuando intenta registrarse con un correo con
   formato inválido según la validación pragmática (con espacios, sin exactamente
   una `@`, con parte local o dominio de formato no razonable o que excede la
@@ -231,6 +235,11 @@ técnico se definen en Fase 3):
   entonces el alta se revierte/compensa, no se consolida ninguna cuenta
   `pendiente` y el sistema devuelve un error para que el usuario reintente.
   (REQ-001, REQ-009, REQ-010)
+- [ ] CA-22: Dado un visitante con el resto de datos válidos y CAPTCHA superado,
+  cuando envía el registro sin indicar el idioma o con un idioma distinto de `es`
+  o `en`, entonces el sistema muestra un error de validación de idioma y no crea
+  la cuenta; y cuando lo envía con `es` o con `en`, entonces el correo de
+  confirmación se envía en ese idioma. (REQ-021; RB-7)
 
 ## Casos límite y errores
 
@@ -246,6 +255,10 @@ técnico se definen en Fase 3):
 - Contraseña de longitud 7 o 16, o con falta de cualquier clase de carácter
   exigida: error de validación de contraseña.
 - Confirmación de contraseña distinta: error de validación.
+- Idioma ausente o con valor distinto de `es` o `en`: error de validación de
+  idioma, sin creación de cuenta.
+- Idioma `es` o `en` en un registro válido: el correo de confirmación se envía en
+  ese idioma.
 - Token de CAPTCHA ausente, inválido, expirado o ya utilizado: rechazo en
   servidor; no se ejecuta el alta.
 - Superación del límite de 5 intentos cada 15 minutos por IP o por correo:
@@ -279,10 +292,10 @@ técnico se definen en Fase 3):
 
 - Requisitos: REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007,
   REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015,
-  REQ-016, REQ-017, REQ-018, REQ-019, REQ-020
-- Reglas de negocio: RB-1, RB-2, RB-3, RB-4, RB-5, RB-6
+  REQ-016, REQ-017, REQ-018, REQ-019, REQ-020, REQ-021
+- Reglas de negocio: RB-1, RB-2, RB-3, RB-4, RB-5, RB-6, RB-7
 - Reglas transversales: RT-1, RT-2, RT-3, RT-4, RT-5, RT-6, RT-7, RT-8
-- Historias: US-001, US-002, US-003, US-004
+- Historias: US-001, US-002, US-003, US-004, US-005
 - Taiga: `ref` de historias · tareas en el estado de la integración (pendiente)
 - Pruebas: pendiente (se definen en Fase 6)
 
@@ -310,6 +323,7 @@ técnico se definen en Fase 3):
 | REQ-018 | CA-10 |
 | REQ-019 | CA-11 |
 | REQ-020 | CA-19 |
+| REQ-021 | CA-1, CA-22 |
 
 ### Cobertura RB → CA
 
@@ -321,6 +335,7 @@ técnico se definen en Fase 3):
 | RB-4 | CA-11, CA-12, CA-13, CA-14 |
 | RB-5 | CA-1, CA-18 |
 | RB-6 | CA-20 |
+| RB-7 | CA-1, CA-22 |
 
 ### Categorías OWASP referenciadas (consulta 2026-12-17)
 
