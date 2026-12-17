@@ -1,0 +1,198 @@
+{
+  "SPEC-001/US-001": {
+    "type": "story",
+    "id": 26,
+    "ref": 1,
+    "subject": "Como visitante, quiero crear una cuenta con mi correo electrónico y una contraseña válida para acceder a la plataforma",
+    "updatedAt": "2026-12-17T16:50:11.538Z"
+  },
+  "SPEC-001/US-002": {
+    "type": "story",
+    "id": 27,
+    "ref": 2,
+    "subject": "Como nuevo usuario, quiero mostrar la contraseña y su confirmación para comprobar que los valores introducidos son correctos",
+    "updatedAt": "2026-12-17T16:50:16.104Z"
+  },
+  "SPEC-001/US-003": {
+    "type": "story",
+    "id": 28,
+    "ref": 3,
+    "subject": "Como nuevo usuario, quiero ver un mensaje claro cuando algún dato o el CAPTCHA no son válidos para corregir el registro",
+    "updatedAt": "2026-12-17T16:50:20.964Z"
+  },
+  "SPEC-001/US-004": {
+    "type": "story",
+    "id": 29,
+    "ref": 4,
+    "subject": "Como usuario con cuenta pendiente, quiero confirmar mi correo desde el enlace recibido para activar mi cuenta",
+    "updatedAt": "2026-12-17T16:50:24.743Z"
+  },
+  "SPEC-001/US-005": {
+    "type": "story",
+    "id": 30,
+    "ref": 5,
+    "subject": "Como visitante, quiero indicar mi idioma (es o en) al registrarme para recibir el correo de confirmación en ese idioma",
+    "updatedAt": "2026-12-17T16:50:28.806Z"
+  },
+  "SPEC-001/TASK-001": {
+    "type": "task",
+    "id": 46,
+    "ref": 6,
+    "subject": "Validación compartida de correo, contraseña e idioma en packages/contracts",
+    "updatedAt": "2026-12-17T16:50:35.262Z"
+  },
+  "SPEC-001/TASK-002": {
+    "type": "task",
+    "id": 47,
+    "ref": 7,
+    "subject": "Migración de la tabla users",
+    "updatedAt": "2026-12-17T16:50:37.531Z"
+  },
+  "SPEC-001/TASK-004": {
+    "type": "task",
+    "id": 48,
+    "ref": 8,
+    "subject": "Dominio: User, value objects y errores tipados",
+    "updatedAt": "2026-12-17T16:50:43.692Z"
+  },
+  "SPEC-001/TASK-005": {
+    "type": "task",
+    "id": 49,
+    "ref": 9,
+    "subject": "Caso de uso RegisterUser con compensación",
+    "updatedAt": "2026-12-17T16:50:46.079Z"
+  },
+  "SPEC-001/TASK-007": {
+    "type": "task",
+    "id": 50,
+    "ref": 10,
+    "subject": "Repositorios PostgreSQL y rate limiter",
+    "updatedAt": "2026-12-17T16:50:48.804Z"
+  },
+  "SPEC-001/TASK-008": {
+    "type": "task",
+    "id": 51,
+    "ref": 11,
+    "subject": "Adaptador scrypt de hash de contraseñas",
+    "updatedAt": "2026-12-17T16:50:51.112Z"
+  },
+  "SPEC-001/TASK-011": {
+    "type": "task",
+    "id": 52,
+    "ref": 12,
+    "subject": "Endpoints HTTP, rate-limit middleware, mapeo de errores y sincronización OpenAPI",
+    "updatedAt": "2026-12-17T16:50:53.394Z"
+  },
+  "SPEC-001/TASK-012": {
+    "type": "task",
+    "id": 53,
+    "ref": 13,
+    "subject": "Entorno y composition root",
+    "updatedAt": "2026-12-17T16:50:55.912Z"
+  },
+  "SPEC-001/TASK-013": {
+    "type": "task",
+    "id": 54,
+    "ref": 14,
+    "subject": "HTTPS/TLS/HSTS, cabeceras, CORS, CSP y trust proxy",
+    "updatedAt": "2026-12-17T16:51:00.260Z"
+  },
+  "SPEC-001/TASK-014": {
+    "type": "task",
+    "id": 55,
+    "ref": 15,
+    "subject": "Observabilidad segura del módulo",
+    "updatedAt": "2026-12-17T16:51:02.626Z"
+  },
+  "SPEC-001/TASK-015": {
+    "type": "task",
+    "id": 56,
+    "ref": 16,
+    "subject": "Medición de presupuestos de rendimiento",
+    "updatedAt": "2026-12-17T16:51:04.904Z"
+  },
+  "SPEC-001/TASK-016": {
+    "type": "task",
+    "id": 57,
+    "ref": 17,
+    "subject": "Base frontend: tokens CSS, layout, rutas e i18n es/en",
+    "updatedAt": "2026-12-17T16:51:07.346Z"
+  },
+  "SPEC-001/TASK-023": {
+    "type": "task",
+    "id": 58,
+    "ref": 18,
+    "subject": "Pruebas de conformidad visual y accesibilidad y presupuestos frontend",
+    "updatedAt": "2026-12-17T16:51:10.011Z"
+  },
+  "SPEC-001/TASK-019": {
+    "type": "task",
+    "id": 59,
+    "ref": 19,
+    "subject": "P-01 Registro /register con todos sus estados, idioma, mostrar contraseña y accesibilidad",
+    "updatedAt": "2026-12-17T16:51:16.511Z"
+  },
+  "SPEC-001/TASK-003": {
+    "type": "task",
+    "id": 60,
+    "ref": 20,
+    "subject": "Migración de la tabla registration_attempts",
+    "updatedAt": "2026-12-17T16:51:18.782Z"
+  },
+  "SPEC-001/TASK-009": {
+    "type": "task",
+    "id": 61,
+    "ref": 21,
+    "subject": "Adaptador Google reCAPTCHA v2",
+    "updatedAt": "2026-12-17T16:51:21.135Z"
+  },
+  "SPEC-001/TASK-017": {
+    "type": "task",
+    "id": 62,
+    "ref": 22,
+    "subject": "Servicio API del módulo y traductor de errores por (error.code, detail.code)",
+    "updatedAt": "2026-12-17T16:51:23.317Z"
+  },
+  "SPEC-001/TASK-018": {
+    "type": "task",
+    "id": 63,
+    "ref": 23,
+    "subject": "Widget CAPTCHA reCAPTCHA v2 en cliente",
+    "updatedAt": "2026-12-17T16:51:25.779Z"
+  },
+  "SPEC-001/TASK-006": {
+    "type": "task",
+    "id": 64,
+    "ref": 24,
+    "subject": "Caso de uso ConfirmEmail",
+    "updatedAt": "2026-12-17T16:51:30.579Z"
+  },
+  "SPEC-001/TASK-010": {
+    "type": "task",
+    "id": 65,
+    "ref": 25,
+    "subject": "Adaptador SMTP/nodemailer y plantillas es/en",
+    "updatedAt": "2026-12-17T16:51:32.903Z"
+  },
+  "SPEC-001/TASK-020": {
+    "type": "task",
+    "id": 66,
+    "ref": 26,
+    "subject": "P-02 Confirmación /confirm-email con todos sus estados",
+    "updatedAt": "2026-12-17T16:51:35.132Z"
+  },
+  "SPEC-001/TASK-021": {
+    "type": "task",
+    "id": 67,
+    "ref": 27,
+    "subject": "P-03 Transición a Login",
+    "updatedAt": "2026-12-17T16:51:37.440Z"
+  },
+  "SPEC-001/TASK-022": {
+    "type": "task",
+    "id": 68,
+    "ref": 28,
+    "subject": "C-01 Plantilla de correo de confirmación es/en",
+    "updatedAt": "2026-12-17T16:51:39.899Z"
+  }
+}
