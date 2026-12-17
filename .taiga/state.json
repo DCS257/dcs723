@@ -4,35 +4,35 @@
     "id": 26,
     "ref": 1,
     "subject": "Como visitante, quiero crear una cuenta con mi correo electrónico y una contraseña válida para acceder a la plataforma",
-    "updatedAt": "2026-12-17T18:26:31.588Z"
+    "updatedAt": "2026-12-17T18:32:58.731Z"
   },
   "SPEC-001/US-002": {
     "type": "story",
     "id": 27,
     "ref": 2,
     "subject": "Como nuevo usuario, quiero mostrar la contraseña y su confirmación para comprobar que los valores introducidos son correctos",
-    "updatedAt": "2026-12-17T18:26:36.006Z"
+    "updatedAt": "2026-12-17T18:33:03.379Z"
   },
   "SPEC-001/US-003": {
     "type": "story",
     "id": 28,
     "ref": 3,
     "subject": "Como nuevo usuario, quiero ver un mensaje claro cuando algún dato o el CAPTCHA no son válidos para corregir el registro",
-    "updatedAt": "2026-12-17T18:26:40.371Z"
+    "updatedAt": "2026-12-17T18:33:07.974Z"
   },
   "SPEC-001/US-004": {
     "type": "story",
     "id": 29,
     "ref": 4,
     "subject": "Como usuario con cuenta pendiente, quiero confirmar mi correo desde el enlace recibido para activar mi cuenta",
-    "updatedAt": "2026-12-17T18:26:45.216Z"
+    "updatedAt": "2026-12-17T18:33:12.623Z"
   },
   "SPEC-001/US-005": {
     "type": "story",
     "id": 30,
     "ref": 5,
     "subject": "Como visitante, quiero indicar mi idioma (es o en) al registrarme para recibir el correo de confirmación en ese idioma",
-    "updatedAt": "2026-12-17T18:26:50.241Z"
+    "updatedAt": "2026-12-17T18:33:17.136Z"
   },
   "SPEC-001/TASK-001": {
     "type": "task",
