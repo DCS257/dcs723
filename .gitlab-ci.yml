@@ -54,6 +54,11 @@ test:
   extends: .pnpm
   stage: test
   script:
+    # PostgreSQL permanente del NAS: el runner usa network_mode=host, así que
+    # las URL apuntan a 127.0.0.1 y llegan como variables de CI masked. Aquí no
+    # se versionan credenciales. El script elimina y recrea las tres bases en
+    # cada ejecución, así que no queda estado de la ejecución anterior.
+    - pnpm --filter @dcs723/api exec tsx tests/integration/support/create-test-databases.ts
 
     - pnpm run sonar:clean
     - pnpm run lint:sonar
