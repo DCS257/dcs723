@@ -1,0 +1,2 @@
+# Husky hooks must keep LF line endings so `sh` can run them on any platform.
+.husky/* text eol=lf

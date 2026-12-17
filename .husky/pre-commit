@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# Husky runs this hook with `sh -e`, so a failing command aborts the commit.
+
+echo "🔍 Running quality gates (pre-commit)..."
+echo "📝 Checking code style..."
+
+pnpm run lint || { echo "❌ ESLint failed"; exit 1; }
+
+echo "🧠 Checking types..."
+pnpm run typecheck || { echo "❌ TypeScript typecheck failed"; exit 1; }
+
+echo "✅ Pre-commit gates passed"

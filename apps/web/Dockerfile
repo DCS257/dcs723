@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1
+
+# ---------------------------------------------------------------------------
+# apps/web — Frontend React + Vite + TypeScript servido por Nginx
+# Contexto de build: la RAÍZ del monorepo (ver docker-compose.yml).
+# ---------------------------------------------------------------------------
+
+# ---------- Etapa de build: compila los estáticos con Vite ----------
+FROM node:24.22.2-alpine AS build
+ENV PNPM_HOME="/pnpm" \
+    PATH="/pnpm:$PATH" \
+    HUSKY=0
+RUN corepack enable
+WORKDIR /app
+
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY apps/web/package.json apps/web/
+COPY apps/e2e/package.json apps/e2e/
+COPY apps/api/package.json apps/api/
+COPY packages/database/package.json packages/database/
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile
+
+COPY . .
+# Las variables VITE_* se hornean en el bundle en tiempo de build.
+ARG VITE_API_URL
+ENV VITE_API_URL=${VITE_API_URL}
+RUN pnpm --filter @dcs723/web build
+
+# ---------- Etapa de runtime: Nginx sirviendo los estáticos ----------
+FROM nginx:1.27-alpine AS runtime
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

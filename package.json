@@ -1,0 +1,36 @@
+{
+  "name": "dcs723",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "build": "pnpm -r --if-present build",
+    "dev": "pnpm -r --parallel --if-present dev",
+    "lint": "eslint --no-error-on-unmatched-pattern \"apps/api/src/**/*.{ts,tsx}\" \"apps/web/src/**/*.{ts,tsx}\" \"apps/api/tests/**/*.{ts,tsx}\" \"apps/web/tests/**/*.{ts,tsx}\" \"apps/e2e/**/*.ts\" \"packages/database/migrations/**/*.js\" \"scripts/**/*.cjs\" \"eslint.config.js\"",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:coverage": "pnpm -r --if-present test:coverage",
+    "test:ci": "pnpm -r --if-present test:ci",
+    "e2e": "bash scripts/e2e.sh",
+    "e2e:install": "pnpm --filter ./apps/e2e run e2e:install",
+    "e2e:down": "docker compose -p $(basename \"$PWD\")-e2e down -v --remove-orphans",
+    "db:migrate": "pnpm --filter @dcs723/database migrate:up",
+    "db:migrate:down": "pnpm --filter @dcs723/database migrate:down",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down",
+    "sonar:clean": "node scripts/clean-sonar.cjs",
+    "sonar:coverage": "bash scripts/generate-sonar-coverage.sh",
+    "lint:sonar": "mkdir -p coverage && (eslint --no-error-on-unmatched-pattern \"apps/api/src/**/*.{ts,tsx}\" \"apps/web/src/**/*.{ts,tsx}\" \"apps/api/tests/**/*.{ts,tsx}\" \"apps/web/tests/**/*.{ts,tsx}\" \"packages/database/migrations/**/*.js\" \"scripts/**/*.cjs\" -f json -o coverage/eslint-report.json || [ $? -eq 1 ])",
+    "lint:sonar:convert": "node scripts/eslint-to-sonar.cjs",
+    "sonar": "pnpm run sonar:clean && pnpm run lint:sonar && pnpm run lint:sonar:convert && pnpm run test:coverage && pnpm run sonar:coverage && bash scripts/sonar-scan.sh"
+  },
+  "devDependencies": {
+    "eslint": "^10.14.0",
+    "eslint-plugin-check-file": "3.3.2",
+    "husky": "^9.1.7"
+  }
+}

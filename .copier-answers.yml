@@ -1,0 +1,17 @@
+# Changes here will be overwritten by Copier
+_commit: v1.6.0-2-gad3b7b2
+_src_path: /home/david/Proyectos/fullstack-node-template
+api_port: 3000
+db_name: dcs723
+db_port: 5432
+db_user: dcs723
+default_branch: master
+description: Monorepo fullstack DCS 723
+include_ci: true
+include_docker: true
+include_sonar: true
+package_scope: '@dcs723'
+project_name: dcs723
+project_slug: dcs723
+web_port: 8080
+

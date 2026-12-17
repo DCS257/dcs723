@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+# Husky runs this hook with `sh -e`, so a failing command aborts the push.
+
+echo "🚀 Running quality gates (pre-push)..."
+echo "📊 Running unit tests and coverage..."
+
+pnpm run test:coverage || { echo "❌ Tests or coverage thresholds failed"; exit 1; }
+
+if [ "${SKIP_E2E:-0}" = "1" ] || [ "$(git config --bool hooks.skipE2E)" = "true" ]; then
+  echo "⏭️  E2E skipped (SKIP_E2E=1 or hooks.skipE2E=true)"
+else
+  echo "🌐 Running E2E on an isolated Compose stack..."
+  pnpm run e2e || { echo "❌ E2E failed"; exit 1; }
+fi
+
+echo "✅ Pre-push gates passed"

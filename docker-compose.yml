@@ -1,0 +1,95 @@
+# ---------------------------------------------------------------------------
+# Orquestación local: PostgreSQL + migraciones + API + frontend.
+# Los valores se toman de un archivo .env (no versionado). Ver .env.example.
+#   docker compose up --build
+# ---------------------------------------------------------------------------
+
+services:
+  # ----------------------------- Base de datos -----------------------------
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB en .env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ------------------------- Migraciones (job único) -----------------------
+  migrate:
+    build:
+      context: .
+      dockerfile: packages/database/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?define DATABASE_URL en .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  # ------------------------------- Backend --------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      API_PORT: 3000
+      DATABASE_URL: ${DATABASE_URL:?define DATABASE_URL en .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_SERVICE_NAME: ${LOG_SERVICE_NAME:-dcs723}
+      LOG_DIR: /app/logs
+      LOG_TO_FILE: ${LOG_TO_FILE:-true}
+      LOG_FILE_RETENTION_DAYS: ${LOG_FILE_RETENTION_DAYS:-30}
+      LOG_FILE_COMPRESS: ${LOG_FILE_COMPRESS:-false}
+      LOG_FILE_UTC: ${LOG_FILE_UTC:-true}
+      GRAYLOG_ENABLED: ${GRAYLOG_ENABLED:-false}
+      GRAYLOG_HOST: ${GRAYLOG_HOST:-graylog}
+      GRAYLOG_PORT: ${GRAYLOG_PORT:-12201}
+      GRAYLOG_PROTOCOL: ${GRAYLOG_PROTOCOL:-http}
+      GRAYLOG_PATH: ${GRAYLOG_PATH:-/gelf}
+      GRAYLOG_TIMEOUT_MS: ${GRAYLOG_TIMEOUT_MS:-3000}
+    volumes:
+      - api_logs:/app/logs
+    ports:
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        ["CMD-SHELL", "wget -qO- http://localhost:3000/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ------------------------------- Frontend -------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api/v1}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  db_data:
+  api_logs:

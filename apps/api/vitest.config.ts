@@ -1,0 +1,37 @@
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    environment: "node",
+    include: ["tests/**/*.test.ts"],
+    coverage: {
+      // La cobertura solo se calcula con `test:coverage` / `test:ci`.
+      enabled: false,
+      provider: "v8",
+      reporter: ["text", "lcov"],
+      reportsDirectory: "./coverage",
+      include: ["src/**/*.ts"],
+      exclude: [
+        "tests/**",
+        "src/**/*.test.ts",
+        // Punto de entrada: arranca el servidor y no se importa en pruebas.
+        "src/index.ts",
+        "src/**/*.d.ts",
+      ],
+      thresholds: {
+        lines: 80,
+        functions: 80,
+        branches: 70,
+        statements: 80,
+      },
+    },
+    env: {
+      DATABASE_URL: "postgresql://test:test@localhost:5432/test",
+      NODE_ENV: "test",
+      API_PORT: "3001",
+      LOG_LEVEL: "silent",
+      LOG_TO_FILE: "false",
+      GRAYLOG_ENABLED: "false",
+    },
+  },
+});

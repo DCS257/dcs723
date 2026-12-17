@@ -1,0 +1,35 @@
+# Dependencias y artefactos de build (se regeneran dentro de la imagen)
+**/node_modules
+**/dist
+**/build
+
+# Control de versiones y CI
+.git
+.gitignore
+.gitattributes
+.github
+.husky
+
+# Entornos y secretos (nunca deben viajar en el contexto de build)
+.env
+.env.*
+!.env.example
+
+# Documentación y especificaciones (no necesarias en runtime)
+docs
+specs
+
+# Pruebas (no se necesitan para construir las imágenes)
+**/tests
+
+# Contenedores y orquestación
+docker-compose*.yml
+**/Dockerfile
+**/.dockerignore
+
+# Logs generados en local
+**/logs
+
+# Basura del sistema y editores
+**/.DS_Store
+**/*.log
