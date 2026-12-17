@@ -33,7 +33,12 @@ RUN pnpm --filter @dcs723/web build
 
 # ---------- Etapa de runtime: Nginx sirviendo los estáticos ----------
 FROM nginx:1.27-alpine AS runtime
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+# Orígenes permitidos en connect-src de la CSP. El entrypoint oficial de
+# nginx sustituye ${CSP_CONNECT_SRC} en la plantilla con envsubst; el valor
+# por defecto no incluye hosts de localhost y cada entorno añade el origen
+# de su API cuando no comparte origen con la web.
+ENV CSP_CONNECT_SRC="'self' https://www.google.com"
+COPY apps/web/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
