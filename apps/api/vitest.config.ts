@@ -11,6 +11,10 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Las pruebas de integración comparten PostgreSQL real y mediciones de
+    // presupuestos; ejecutarlas en serie evita interferencias y resultados de
+    // latencia falsamente inflados. Los umbrales no cambian.
+    fileParallelism: false,
     include: ["tests/**/*.test.ts"],
     coverage: {
       // La cobertura solo se calcula con `test:coverage` / `test:ci`.
