@@ -69,7 +69,7 @@ que esa fase comprobará.
 | TASK-020 | P-02 Confirmación `/confirm-email?token=...`: lectura del token, invocación `POST` solo tras pulsar el botón y todos los estados del diseño funcional | TASK-016, TASK-017 | SPEC-001 · CA-11, CA-12, CA-13, CA-14, CA-17 | Estados: inicial con token sin llamada automática a la API; token ausente/malformado sin llamada → enlace no válido; carga «Confirmando tu correo…»; éxito «Correo confirmado» con enlace «Ir a iniciar sesión» a `/login`; enlace ya utilizado con nota sin reenvío; enlace no válido; error de red/400/500 con botón «Reintentar» que reutiliza el token; no crea sesión ni cookie; textos es/en y `lang` correcto; foco en el encabezado de cada resultado y anuncios en región viva; tests cubren cada estado y que no se llama a la API en la carga inicial ni con token ausente |
 | TASK-021 | P-03 Transición a Login: enlaces/botones a `/login` desde P-01 y P-02, sin datos ni sesión | TASK-019, TASK-020 | SPEC-001 · CA-1, CA-3, CA-11 | Enlaces «Inicia sesión» (P-01) e «Ir a iniciar sesión» (P-02 éxito y estados que apliquen) apuntan a `/login` con objetivo ≥44 px y operables por teclado; la navegación es normal y no inicia sesión ni crea cookie; la ruta `/login` queda reservada a MOD-002 (no se implementa Login en este módulo); tests verifican destinos y ausencia de `Set-Cookie`/sesión |
 | TASK-022 | C-01 Plantilla de correo de confirmación es/en con los textos literales del diseño funcional | TASK-010 | SPEC-001 · REQ-021, RB-7 · CA-1, CA-13, CA-14, CA-17, CA-22 | Plantillas `es` y `en` seleccionadas por `language` con asunto, saludo, cuerpo, texto visible del enlace y nota de seguridad literales del diseño; `confirmationUrl = <APP_PUBLIC_URL sin barra final>/confirm-email?token=<token URL-encoded>`; sin contraseña, sin reenvío ni literales de otros estados; tests con transporte falso verifican ambos idiomas, el enlace y la ausencia de secretos/reenvío |
-| TASK-023 | Pruebas de conformidad visual y accesibilidad del módulo (tokens, contraste, foco, objetivos ≥44×44 px, reflow 320 px, i18n es/en) y medición de presupuestos frontend | TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022 | SPEC-001 · CA-1, CA-2, CA-6, CA-7, CA-8, CA-9, CA-11, CA-17, CA-22 | Suite automatizada verifica: tokens y valores de `system.md` v1.2 sin literales fuera de tokens; ratios de contraste declarados (≥4,5:1 texto, ≥3:1 interfaz/foco); axe-core 0 violaciones críticas o serias en P-01/P-02 en todos sus estados y es/en; foco visible y orden de tabulación; objetivos interactivos ≥44×44 px; reflow sin scroll horizontal a 320 px; `lang` sincronizado es/en; `prefers-reduced-motion`; regiones vivas; y presupuestos frontend de §Presupuestos de rendimiento (LCP ≤2,5 s, CLS ≤0,1, INP ≤200 ms, chunk ≤150 KB gzip) medidos y reportados. `pnpm lint && pnpm typecheck && pnpm test` en verde; evidencia adjunta para Fase 6 |
+| TASK-023 | Pruebas de conformidad visual y accesibilidad del módulo (tokens, contraste, foco, objetivos ≥44×44 px, reflow 320 px, i18n es/en) y medición de presupuestos frontend | TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022 | SPEC-001 · CA-1, CA-2, CA-6, CA-7, CA-8, CA-9, CA-11, CA-17, CA-22 | Suite automatizada verifica: tokens y valores de `system.md` v1.2 sin literales fuera de tokens; ratios de contraste declarados (≥4,5:1 texto, ≥3:1 interfaz/foco); axe-core 0 violaciones críticas o serias en P-01/P-02 en todos sus estados y es/en; foco visible y orden de tabulación; objetivos interactivos ≥44×44 px; reflow sin scroll horizontal a 320 px; `lang` sincronizado es/en; `prefers-reduced-motion`; regiones vivas; y el presupuesto frontend vigente de §Presupuestos de rendimiento (chunk de ruta ≤150 KB gzip) medido y reportado. Lighthouse (LCP/CLS/INP) queda fuera del alcance de MOD-001 por decisión P-2 (dcs, 2026-12-17) y no se exige. `pnpm lint && pnpm typecheck && pnpm test` en verde; evidencia adjunta para Fase 6 |
 
 ### Trazabilidad de la ampliación (D-1, D-2 y D-3)
 
@@ -93,11 +93,23 @@ tiempos de Google y SMTP se miden aparte de los timeout configurados.
 | `POST /api/v1/registrations/confirmations` | p95 ≤ 300 ms |
 | Rate limit: consulta + inserción de intento | p95 ≤ 50 ms |
 | Unicidad por correo y búsqueda por hash de token | p95 ≤ 20 ms (índices únicos) |
-| Hash scrypt (`N=2^15, r=8, p=3`) | ≤ 250 ms por hash en entorno de referencia |
+| Hash scrypt (`N=2^15, r=8, p=3`) | Presupuesto de referencia: ≤ 250 ms por hash en entorno de referencia. **Desviación aceptada P-1 (dcs, 2026-12-17):** para MOD-001 se acepta la medición observada en el entorno local (~346–424 ms/hash) sin cambiar los parámetros de ADR-0006 |
 | Timeouts externos | CAPTCHA ≤ 5 s; SMTP ≤ 10 s; fallo cerrado |
 | Consultas por alta | ≤ 6, sin N+1 |
-| Frontend (P-01/P-02, TASK-016 a TASK-023) | LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil; chunk de ruta ≤ 150 KB gzip |
+| Frontend (P-01/P-02, TASK-016 a TASK-023) | chunk de ruta ≤ 150 KB gzip. **Fuera del alcance de MOD-001 (P-2, dcs, 2026-12-17):** LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil |
 | Respuesta de validación en formulario (P-01) | ≤ 100 ms tras el evento |
+
+### Decisiones del propietario al cerrar la Fase 6 (2026-12-17)
+
+Registradas por el propietario humano (**dcs**, **2026-12-17**) al cerrar la
+Fase 6, en respuesta a los criterios pendientes `P-1` y `P-2` de
+`docs/verification/SPEC-001.md`. No modifican requisitos ni criterios `CA` de
+`SPEC-001`. Detalle en `docs/architecture/MOD-001-registration.md` §9.1.
+
+| Id | Decisión | Aprobado por | Fecha | Motivo | Riesgo residual |
+|---|---|---|---|---|---|
+| P-1 | **Desviación aceptada del presupuesto de scrypt.** El presupuesto de referencia sigue siendo ≤ 250 ms/hash, pero para MOD-001 se acepta la medición observada en el entorno local (~346–424 ms/hash) con los parámetros de ADR-0006 (`N=2^15, r=8, p=3`) sin cambios | dcs | 2026-12-17 | El entorno local no es el entorno de referencia (no hay entorno de referencia/CI accesible en Fase 6) y el coste medido es el esperado del algoritmo con ese perfil | Mayor latencia de alta/verificación y consumo de CPU bajo concurrencia, mitigados por el rate limit de ADR-0011; revisable si se mide en el entorno de referencia. No se cambian ADR-0006 ni sus parámetros |
+| P-2 | **Lighthouse (LCP/CLS/INP) fuera del alcance de MOD-001.** Se retira el presupuesto `LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil` de este módulo y de `TASK-023`; se mantienen los presupuestos de chunk ≤ 150 KB gzip, accesibilidad, tokens y conformidad visual | dcs | 2026-12-17 | No hay herramienta Lighthouse ni entorno de laboratorio móvil controlado en la verificación de Fase 6 | El rendimiento de carga percibido (LCP/CLS/INP) no queda medido en MOD-001; el tamaño de bundle (chunk gzip) y las métricas de interacción de formulario siguen siendo el control de rendimiento frontend vigente |
 
 ## Presupuestos de accesibilidad
 
@@ -164,7 +176,7 @@ los prototipos; no se copia DOM/CSS incrustado de los prototipos.
 | Cuenta `pending` huérfana por caída entre inserción y compensación | Medio | Compensación idempotente, lógica de limpieza operativa y logs con `id`/`requestId` |
 | Enumeración de cuentas por mensajes o tiempos | Medio | Mensaje y código genéricos idénticos, validaciones y CAPTCHA antes de la unicidad |
 | Crecimiento de `registration_attempts` | Bajo/Medio | Índices de ventana y limpieza de filas fuera de retención |
-| Coste de scrypt en CPU/memoria bajo concurrencia | Medio | Rate limit, presupuesto de latencia y parámetros revisables por hash |
+| Coste de scrypt en CPU/memoria bajo concurrencia | Medio | Rate limit, presupuesto de latencia y parámetros revisables por hash; desviación `P-1` aceptada por dcs el 2026-12-17 |
 | Bypass del rate limit por `X-Forwarded-For` falso | Alto | `trust proxy` explícito y limitado; IP de `req.ip` |
 | Desincronización entre `openapi.yaml` y `/openapi.json` | Medio | TASK-011 y comprobación de contrato en CI |
 | Dependencia `nodemailer` | Medio | ADR-0008 aprobado en Puerta 3a (2026-12-17); versión fijada en lockfile y auditada en CI |

@@ -17,6 +17,10 @@
 > por detalle de error, **D-2** rutas frontend `/register`,
 > `/confirm-email?token=...` y `/login`, y **D-3** idioma obligatorio
 > `language` (`es`/`en`) con correo en ese idioma (REQ-021, RB-7; CA-1, CA-22).
+> Al cerrar la Fase 6 se registran además las decisiones del propietario
+> (dcs, 2026-12-17) sobre presupuestos (**P-1** desviación aceptada del
+> presupuesto de scrypt y **P-2** Lighthouse LCP/CLS/INP fuera del alcance de
+> MOD-001), detalladas en §9.1.
 
 ## 1. Alcance y principios
 
@@ -397,12 +401,24 @@ externos (Google/SMTP) se contabilizan aparte. El objetivo se verifica en Fase 6
 | `POST /api/v1/registrations/confirmations` | p95 ≤ 300 ms | Prueba de carga contra PostgreSQL |
 | Consulta de rate limit / inserción de intento | p95 ≤ 50 ms | Medición con índice y prueba concurrente |
 | Consulta por correo o por hash de token | p95 ≤ 20 ms | `EXPLAIN`/prueba con datos sintéticos; uso de índice único |
-| Hash scrypt (`N=2^15, r=8, p=3`) | ≤ 250 ms por hash en referencia; nunca bloquea el event loop | Benchmark unitario |
+| Hash scrypt (`N=2^15, r=8, p=3`) | Presupuesto de referencia: ≤ 250 ms por hash en entorno de referencia; nunca bloquea el event loop. **Desviación aceptada P-1 (dcs, 2026-12-17):** para MOD-001 se acepta la medición observada en el entorno local (~346–424 ms/hash) sin cambiar los parámetros de ADR-0006 (§9.1) | Benchmark unitario |
 | Timeout de verificación de CAPTCHA | ≤ 5 s (fail-closed) | Prueba de adaptador con retardo simulado |
 | Timeout de envío SMTP | ≤ 10 s (fail-closed) | Prueba de adaptador con retardo simulado |
 | Consultas por alta | ≤ 6 consultas (rate limit 2 + unicidad 1 + inserción 1 + compensación 1); sin N+1 | Conteo en prueba de repositorio |
-| Frontend (cuando exista interfaz, tras 3b) | LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil; chunk de la ruta ≤ 150 KB gzip | Lighthouse CI y análisis de build |
+| Frontend (cuando exista interfaz, tras 3b) | chunk de la ruta ≤ 150 KB gzip. **Fuera del alcance de MOD-001 (P-2, dcs, 2026-12-17):** LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil (§9.1) | Análisis de build |
 | Interacción de validación en formulario | feedback ≤ 100 ms tras el evento | Prueba de UI/medición |
+
+### 9.1 Decisiones del propietario al cerrar la Fase 6 (2026-12-17)
+
+Se registran a continuación dos decisiones del propietario humano (**dcs**,
+**2026-12-17**) tomadas al cerrar la Fase 6, en respuesta a los criterios
+pendientes `P-1` y `P-2` de `docs/verification/SPEC-001.md`. No modifican
+requisitos ni criterios `CA` de `SPEC-001`.
+
+| Id | Decisión | Aprobado por | Fecha | Motivo | Riesgo residual |
+|---|---|---|---|---|---|
+| P-1 | **Desviación aceptada del presupuesto de scrypt.** El presupuesto de referencia sigue siendo ≤ 250 ms/hash, pero para MOD-001 se acepta la medición observada en el entorno local (~346–424 ms/hash) con los parámetros de ADR-0006 (`N=2^15, r=8, p=3`) sin cambios | dcs | 2026-12-17 | El entorno local no es el entorno de referencia (no hay entorno de referencia/CI accesible en Fase 6) y el coste medido es el esperado del algoritmo con ese perfil | Mayor latencia de alta/verificación y consumo de CPU bajo concurrencia, mitigados por el rate limit de ADR-0011; revisable si se mide en el entorno de referencia. No se cambian ADR-0006 ni sus parámetros |
+| P-2 | **Lighthouse (LCP/CLS/INP) fuera del alcance de MOD-001.** Se retira el presupuesto `LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil` de este módulo y de `TASK-023`; se mantienen los presupuestos de chunk ≤ 150 KB gzip, accesibilidad, tokens y conformidad visual | dcs | 2026-12-17 | No hay herramienta Lighthouse ni entorno de laboratorio móvil controlado en la verificación de Fase 6 | El rendimiento de carga percibido (LCP/CLS/INP) no queda medido en MOD-001; el tamaño de bundle (chunk gzip) y las métricas de interacción de formulario siguen siendo el control de rendimiento frontend vigente |
 
 ## 10. Presupuestos de accesibilidad
 
@@ -488,7 +504,7 @@ repositorio falsos.
 | Cuenta `pending` huérfana si el proceso muere entre insert y compensación | Medio | Compensación idempotente, logs de error con `id`; limpieza operativa prevista |
 | Enumeración de cuentas por diferencias de mensaje/estado | Medio | Mensaje/código genéricos idénticos; validaciones y CAPTCHA antes de consultar unicidad |
 | `registration_attempts` crece sin límite | Bajo/Medio | Índices de ventana y limpieza de filas fuera de retención |
-| Coste de scrypt en CPU/memoria | Medio | Rate limit, presupuesto de latencia y parámetros revisables por hash |
+| Coste de scrypt en CPU/memoria | Medio | Rate limit, presupuesto de latencia y parámetros revisables por hash; desviación `P-1` aceptada por dcs el 2026-12-17 (§9.1) |
 | Confianza excesiva en `X-Forwarded-For` | Alto (bypass de rate limit) | `trust proxy` explícito y limitado; IP de `req.ip` |
 | Desincronización entre `openapi.yaml` y `/openapi.json` | Medio | Tarea de sincronización y prueba de contrato en CI |
 | Widget de reCAPTCHA y CSP/privacidad | Medio | Orígenes permitidos explícitos; documentar tercero; alternativa accesible |
