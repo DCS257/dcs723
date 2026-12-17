@@ -14,7 +14,7 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "test:coverage": "pnpm -r --if-present test:coverage",
-    "test:ci": "pnpm -r --if-present test:ci",
+    "test:ci": "pnpm -r --workspace-concurrency=1 --if-present test:ci",
     "e2e": "bash scripts/e2e.sh",
     "e2e:install": "pnpm --filter ./apps/e2e run e2e:install",
     "e2e:down": "docker compose -p $(basename \"$PWD\")-e2e down -v --remove-orphans",
