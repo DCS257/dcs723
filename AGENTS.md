@@ -43,7 +43,9 @@ Una aprobación sin aprobador y fecha registrados no supera la puerta. La regist
 el agente dueño del artefacto a solicitud del orchestrator. La Puerta 3b la
 aprueba el propietario: el diseño UX/UI lo produce y lo decide fuera del ciclo de
 agentes. La revisión de conformidad del `designer` es condición de salida previa
-a la 3b y no se numera como puerta (ver `runbook/design.md`).
+a la 3b y no se numera como puerta (ver `runbook/design.md`). Al aprobarse la
+Puerta 5, el `orchestrator` mueve las historias del módulo a `Archived` en Taiga
+a través de la capa de integración (`runbook/taiga.md` §Tablero).
 
 ## 4. Fases
 
