@@ -426,3 +426,62 @@ Tablero (R-7/R-9): US-001 a US-005 se movieron una a una con
 fase, releyendo cada cambio; dado el veredicto `NO CONFORME`, se devolvieron una
 a una a `In progress`, también releídas. No se movió ninguna tarea ni historia
 a `Done`.
+
+## Cierre 2026-12-17 — Resolución de P-1 y P-2 (veredicto final)
+
+- **Veredicto final:** **CONFORME**.
+- **Decisiones del propietario:** `dcs`, **2026-12-17**, registradas en el
+  commit **`38e91d4`** de la rama `feat/MOD-001-fase6-verificacion` en
+  `docs/architecture/MOD-001-registration.md` §9.1 y
+  `docs/plan/SPEC-001.md` §Presupuestos de rendimiento y `TASK-023`. La
+  corrección de F-2 sigue siendo el commit **`0e37caf`**. No se introducen
+  mediciones nuevas ni se reescribe la evidencia de las ejecuciones anteriores.
+
+### Decisiones aplicadas al veredicto
+
+| Id | Decisión (dcs, 2026-12-17) | Efecto en la verificación |
+|---|---|---|
+| P-1 | **Desviación aceptada del presupuesto de scrypt.** El presupuesto de referencia sigue siendo ≤250 ms/hash, pero para MOD-001 se acepta la medición del entorno local (~346–424 ms/hash) sin cambiar los parámetros de ADR-0006 (`N=2^15, r=8, p=3`). Motivo: el entorno local no es el de referencia/CI accesible en Fase 6; riesgo residual: mayor latencia y CPU bajo concurrencia, mitigado por el rate limit de ADR-0011 y revisable si se mide en referencia | Pasa de criterio pendiente `NO VERIFICADO` a **desviación aceptada y no bloqueante**. CA-16 y los requisitos de hash seguro siguen conformes; no hay que cambiar ADR-0006 |
+| P-2 | **Lighthouse (LCP/CLS/INP) fuera del alcance de MOD-001.** Se retira `LCP ≤2,5 s, CLS ≤0,1, INP ≤200 ms en Lighthouse móvil` del módulo y de TASK-023; se mantienen chunk de ruta ≤150 KB gzip, accesibilidad, tokens y conformidad visual. Motivo: no hay herramienta/entorno Lighthouse móvil controlado en Fase 6; riesgo residual: el rendimiento percibido no queda medido en MOD-001 | Pasa de criterio pendiente `NO VERIFICADO` a **fuera de alcance por decisión del propietario**. El presupuesto vigente de chunk gzip se mantiene verificado (entrada 49,66 KB; `RegisterPage` 4,39 KB; `ConfirmEmailPage` 1,30 KB gzip, ≤150 KB) |
+
+Las decisiones no modifican requisitos ni criterios `CA` de `SPEC-001`
+(§9.1). En la re-verificación de la ejecución anterior, ya con `0e37caf`:
+
+- **CA-1–CA-22: los 22 `CONFORME`**, sin criterios sin cobertura.
+- **F-2 (CSP `connect-src`): cerrado** con evidencia
+  (`csp-config.test.ts` 6/6, E2E 10/10 y `connect-src` configurable).
+- **Pruebas:** `pnpm test` 302/302 (contracts 26, api 179, web 97) y
+  `pnpm test:coverage` en verde (API 95,68 % líneas / 86,57 % ramas; web
+  94,15 % / 89,89 %); E2E 10/10 en verde; PostgreSQL 16 real y migraciones
+  aplicadas/revertidas 3 veces.
+- **Presupuestos de rendimiento vigentes:** los demás p95/p99, consultas por
+  alta (6), rate limit y búsqueda están dentro de presupuesto; el chunk gzip
+  sigue dentro del límite; la validación de formulario ≤100 ms pasa.
+- **OWASP (consulta 2026-12-17):** mapeo declarado verificado contra OWASP Top
+  10:2025 y OWASP API Security Top 10:2023, sin hallazgos abiertos tras el
+  cierre de F-2.
+- **Desviaciones vigentes:** D-1 (máximo de 15 caracteres, aceptada P-4) y
+  P-1 (presupuesto de scrypt, aceptada por `dcs` el 2026-12-17); D-2 retirada;
+  P-2 fuera de alcance; F-2 cerrada.
+
+Con P-1 como desviación aceptada y P-2 fuera de alcance, no queda ningún
+criterio de `SPEC-001`, presupuesto del plan ni hallazgo abierto sin resolver:
+el veredicto final es **CONFORME**.
+
+Nota residual de entorno del rol: `pnpm lint` y `pnpm typecheck` no son
+ejecutables por `sdd-test-engineer` (`Permission denied: shell`) y el implementer
+los reporta en verde; no es un criterio `CA` ni un presupuesto de SPEC-001 y no
+cambia el veredicto, pero el orchestrator puede re-ejecutarlos como cierre de esa
+evidencia.
+
+### Tablero (R-7/R-9)
+
+Moviendo una a una con `pnpm taiga:sync status` y releyendo cada respuesta del
+comando (cada línea muestra el estado verificado):
+`US-001`–`US-005`: `In progress` → `Ready for test` → **`Done`**.
+No se movió ninguna tarea.
+
+## Puerta 5 — Entrega
+
+- **Aprobado por:** pendiente (la registra el orchestrator a solicitud) ·
+  **Fecha:** pendiente
