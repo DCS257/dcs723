@@ -193,19 +193,19 @@ Procesos cubiertos:
 
 - US-001: Como visitante, quiero crear una cuenta con mi correo electrónico y una
   contraseña válida para acceder a la plataforma.
-  - Spec: pendiente · Criterios: pendiente · Taiga `ref`: pendiente.
+  - Spec: SPEC-001 · Criterios: CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-7, CA-15, CA-16, CA-18, CA-19, CA-20, CA-21 · Taiga `ref`: #1.
 - US-002: Como nuevo usuario, quiero mostrar la contraseña y su confirmación
   para comprobar que los valores introducidos son correctos.
-  - Spec: pendiente · Criterios: pendiente · Taiga `ref`: pendiente.
+  - Spec: SPEC-001 · Criterios: CA-8 · Taiga `ref`: #2.
 - US-003: Como nuevo usuario, quiero ver un mensaje claro cuando algún dato o el
   CAPTCHA no son válidos para corregir el registro.
-  - Spec: pendiente · Criterios: pendiente · Taiga `ref`: pendiente.
+  - Spec: SPEC-001 · Criterios: CA-2, CA-3, CA-4, CA-6, CA-7, CA-9, CA-10, CA-21 · Taiga `ref`: #3.
 - US-004: Como usuario con cuenta pendiente, quiero confirmar mi correo desde el
   enlace recibido para activar mi cuenta.
-  - Spec: pendiente · Criterios: pendiente · Taiga `ref`: pendiente.
+  - Spec: SPEC-001 · Criterios: CA-11, CA-12, CA-13, CA-14 · Taiga `ref`: #4.
 - US-005: Como visitante, quiero indicar mi idioma (`es` o `en`) al registrarme
   para recibir el correo de confirmación en ese idioma.
-  - Spec: pendiente · Criterios: pendiente · Taiga `ref`: pendiente.
+  - Spec: SPEC-001 · Criterios: CA-1, CA-17, CA-22 · Taiga `ref`: #5.
 
 ## Reglas de negocio
 
@@ -249,9 +249,24 @@ Las reglas que afectan a más de un módulo están en
 
 ## Publicación
 
-- **Aprobado por:** pendiente · **Fecha:** pendiente
-- **Estado de idempotencia:** `.taiga/state.json` (pendiente)
-- **Historias y tareas:** pendiente
+- **Aprobado por:** dcs · **Fecha:** 2026-12-17 (Puerta 4)
+- **Estado de idempotencia:** `.taiga/state.json`
+- **Historias y tareas:** `US-001` → #1 · `US-002` → #2 · `US-003` → #3 · `US-004` → #4 · `US-005` → #5 · `TASK-001` → #6 · `TASK-002` → #7 · `TASK-004` → #8 · `TASK-005` → #9 · `TASK-007` → #10 · `TASK-008` → #11 · `TASK-011` → #12 · `TASK-012` → #13 · `TASK-013` → #14 · `TASK-014` → #15 · `TASK-015` → #16 · `TASK-016` → #17 · `TASK-023` → #18 · `TASK-019` → #19 · `TASK-003` → #20 · `TASK-009` → #21 · `TASK-017` → #22 · `TASK-018` → #23 · `TASK-006` → #24 · `TASK-010` → #25 · `TASK-020` → #26 · `TASK-021` → #27 · `TASK-022` → #28
+
+### Paquete publicado (verificado)
+
+Historias (5): US-001 → #1, US-002 → #2, US-003 → #3, US-004 → #4, US-005 → #5.
+
+Tareas (23) y su historia padre:
+
+- US-001: TASK-001 → #6, TASK-002 → #7, TASK-004 → #8, TASK-005 → #9, TASK-007 → #10, TASK-008 → #11, TASK-011 → #12, TASK-012 → #13, TASK-013 → #14, TASK-014 → #15, TASK-015 → #16, TASK-016 → #17, TASK-023 → #18
+- US-002: TASK-019 → #19
+- US-003: TASK-003 → #20, TASK-009 → #21, TASK-017 → #22, TASK-018 → #23
+- US-004: TASK-006 → #24, TASK-010 → #25, TASK-020 → #26, TASK-021 → #27
+- US-005: TASK-022 → #28
+
+Todos los 28 elementos quedaron publicados, asignados a `dcs` (id 6) y
+verificados releyendo (`pnpm taiga:sync list --spec SPEC-001` y `assign --all`).
 
 ## Preguntas abiertas
 
