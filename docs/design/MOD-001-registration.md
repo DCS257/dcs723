@@ -5,7 +5,7 @@
 - **Arquitectura:** `docs/architecture/MOD-001-registration.md`
 - **Contrato:** `packages/contracts/openapi.yaml` (0.3.0)
 - **Aprobado por:** dcs · **Fecha:** 2026-12-17 (Puerta 3a)
-- **Puerta 3b (UX/UI):** pendiente; `docs/design/prototypes/` está vacío (sin prototipos ni sistema visual). Este documento no fija apariencia.
+- **Puerta 3b (UX/UI):** aprobada por **dcs** · **Fecha:** 2026-12-17; prototipos v1.2 en `docs/design/prototypes/` revisados **conforme** por el designer. Este documento no fija apariencia.
 
 > Fuentes: `specs/SPEC-001-registration.md`, `docs/requirements/MOD-001-registration.md`,
 > `docs/requirements/reglas-transversales.md`, `docs/requirements/glosario.md`,

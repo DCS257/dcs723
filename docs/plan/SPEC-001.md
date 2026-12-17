@@ -1,14 +1,18 @@
 # Plan: SPEC-001
 
 - **Aprobado por:** dcs · **Fecha:** 2026-12-17 (Puerta 3a)
-- **Ampliación UX/UI:** pendiente · pendiente (Puerta 4, tras la Puerta 3b)
+- **Ampliación UX/UI:** pendiente · pendiente (Puerta 4; Puerta 3b aprobada por
+  dcs el 2026-12-17 con UX/UI v1.2)
 
-> Estado: **aprobado en la Puerta 3a**. Las `TASK` de interfaz que dependan del
-> UX/UI se añadirán a este plan tras la Puerta 3b y se aprobarán con la Puerta 4
-> (ver §Tareas de interfaz pendientes).
+> Estado: **aprobado en la Puerta 3a** (dcs, 2026-12-17). Tras la **Puerta 3b**
+> (UX/UI v1.2 conforme y aprobada por dcs el 2026-12-17) se añaden las `TASK`
+> de interfaz `TASK-016` a `TASK-023`. Estas `TASK` **se publican y aprueban
+> con la Puerta 4**, todavía pendiente.
 > Especificación: `specs/SPEC-001-registration.md` (MOD-001). Arquitectura:
 > `docs/architecture/MOD-001-registration.md`. Contrato:
-> `packages/contracts/openapi.yaml`.
+> `packages/contracts/openapi.yaml`. Diseño funcional:
+> `docs/design/MOD-001-registration.md`. Sistema visual y prototipos:
+> `docs/design/prototypes/system.md` y `docs/design/prototypes/` (v1.2).
 
 ## Estrategia
 
@@ -30,8 +34,10 @@ riesgo de retrabajo:
 5. **Borde HTTP, configuración, transporte seguro y observabilidad** cierran el
    backend, incluyendo la sincronización del contrato OpenAPI servido en
    `/openapi.json`.
-6. **Medición de presupuestos** y, tras la Puerta 3b, las `TASK` de interfaz
-   (formulario, confirmación, i18n, accesibilidad y rendimiento web).
+6. **Medición de presupuestos** y, tras la Puerta 3b (UX/UI v1.2 aprobado por
+   dcs el 2026-12-17), las `TASK` de interfaz `TASK-016` a `TASK-023`:
+   sistema visual, servicio de API, P-01, P-02, P-03, C-01 y conformidad
+   visual/accesibilidad.
 
 Las pruebas de integración, contrato, E2E, seguridad OWASP y la matriz de `CA`
 son de la Fase 6 (`test-engineer`); este plan fija los criterios y presupuestos
@@ -56,14 +62,22 @@ que esa fase comprobará.
 | TASK-013 | Transporte seguro y cabeceras: redirección HTTP→HTTPS, TLS 1.2+, HSTS, cabeceras de seguridad, CORS restringido, límite de cuerpo y CSP para reCAPTCHA | TASK-012 | SPEC-001 · CA-15, CA-19 | Configuración de borde/proxy versionada: HTTP redirige a HTTPS, TLS inferior a 1.2 se rechaza, respuestas HTTPS incluyen `Strict-Transport-Security`, cabeceras `nosniff`/frame/referrer y CSP con orígenes de reCAPTCHA permitidos; CORS restringido; límite de tamaño de cuerpo; evidencia de comprobación manual/automatizada en el repositorio |
 | TASK-014 | Observabilidad segura del módulo: eventos estructurados con `requestId`, redacción de PII/secretos, niveles 4xx/5xx y fallo de compensación | TASK-011 | SPEC-001 · CA-19 | Events del módulo registrados sin correo completo, contraseña, token ni secretos; 4xx como `warn` y 5xx como `error`; el fallo de compensación deja `error` con `id` y `requestId`; tests de redacción; no se registran cuerpos completos |
 | TASK-015 | Medición reproducible de presupuestos de rendimiento de la API y consultas (benchmark con PostgreSQL real y proveedores simulados) | TASK-011, TASK-012 | SPEC-001 · CA-1, CA-10, CA-11 | Existe script/prueba de rendimiento que reporta p95/p99 del alta y la confirmación, latencia de consultas y número de consultas por alta; los resultados cumplen los presupuestos de §Presupuestos de rendimiento; el informe se adjunta como evidencia para Fase 6 |
+| TASK-016 | Base del frontend del módulo: tokens CSS de `docs/design/prototypes/system.md` v1.2 con los mismos nombres y valores, contenedor público/layout responsivo, rutas `/register`, `/confirm-email` y `/login` (destino reservado a MOD-002), i18n es/en y carga diferida de rutas | — | SPEC-001 · CA-11, CA-17 | Variables CSS de todos los tokens de `system.md` v1.2 declaradas en `apps/web` con nombres y valores idénticos; sin colores literales fuera de tokens ni `box-shadow`; rutas registradas con carga diferida; textos base y `lang` alternan es/en; reflow sin scroll horizontal a 320 px y objetivos ≥44×44 px en el layout; se implementa con componentes React y tokens, sin copiar DOM/CSS incrustado de los prototipos; `pnpm lint && pnpm typecheck && pnpm test` en verde |
+| TASK-017 | Servicio de API del módulo en capa `services/` (sin `fetch` en componentes, con `AbortController`), consumo de la validación compartida y traductor de errores por `(error.code, detail.code)` con textos es/en del diseño funcional | TASK-001, TASK-011, TASK-016 | SPEC-001 · REQ-021, RB-7 · CA-1, CA-2, CA-3, CA-4, CA-6, CA-7, CA-9, CA-10, CA-11, CA-12, CA-17, CA-21, CA-22 | El servicio expone `register` y `confirm` tipados y abortables; ningún componente llama a `fetch`; la traducción cubre toda la tabla «Mapeo de errores del contrato a textos» (detalles `INVALID_EMAIL_FORMAT`, `PASSWORD_POLICY`, `PASSWORD_CONFIRMATION_MISMATCH`, `CAPTCHA_INVALID`, `LANGUAGE_INVALID`, `REQUIRED_FIELD`, `INVALID_FIELD`, `UNEXPECTED_FIELD` y generales `VALIDATION_ERROR`, `REGISTRATION_REJECTED`, `RATE_LIMIT_EXCEEDED`, `EMAIL_DELIVERY_FAILED`, `CAPTCHA_UNAVAILABLE`, `CONFIRMATION_TOKEN_INVALID`, `CONFIRMATION_TOKEN_ALREADY_USED`, `BAD_REQUEST`, `INTERNAL_ERROR` y fallo de red) sin mostrar `message`; tests unitarios de cada combinación y del respaldo; diccionario completo es/en |
+| TASK-018 | P-01: widget/CAPTCHA reCAPTCHA v2 en cliente con todos sus estados y alternativa accesible | TASK-009, TASK-012, TASK-013, TASK-016, TASK-017 | SPEC-001 · CA-1, CA-9, CA-17 | Estados sin resolver, superado en cliente, expirado/rechazado con reinicio, no disponible (503), script no cargado (`reg-captcha-load-error`), etiqueta `reg-captcha-label`, errores `reg-captcha-missing`/`err-captcha-invalid` asociados (`aria-invalid`/`aria-describedby`), alternativa de audio accesible, completable solo con teclado y estado anunciado; `VITE_RECAPTCHA_SITE_KEY` leída de entorno; el envío queda bloqueado sin token; tests de estados y de reinicio al recibir `CAPTCHA_INVALID` |
+| TASK-019 | P-01 Registro `/register`: formulario y todos los estados del diseño funcional (inicial, validación cliente, carga, errores de campo y alertas generales, éxito, idioma obligatorio, mostrar/ocultar contraseña, migración de datos tras error) | TASK-016, TASK-017, TASK-018 | SPEC-001 · REQ-021, RB-7 · CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-7, CA-8, CA-9, CA-10, CA-14, CA-17, CA-21, CA-22 | Estados inicial, validación cliente con resumen `role="alert"` y foco en primer campo inválido, carga «Creando cuenta…» con controles no editables y anuncio en región viva, errores de campo traducidos por `(error.code, detail.code)`, selector de idioma obligatorio `es`/`en` con `reg-language-placeholder` y `err-language-invalid`, alertas generales 409 genérica idéntica para `pending`/`active` (no asociada al correo), 429, 503 correo, 503 CAPTCHA, red/400/500, éxito `reg-success-*` sin reenvío y sin redirección; correo enviado sin `trim`; control único mostrar/ocultar contraseña y confirmación con `aria-pressed` y textos es/en; todos los literales del diseño en es/en con `lang` correcto; accesibilidad (labels, hints, `aria-invalid`/`aria-describedby`, orden de tabulación, foco visible, regiones vivas); tests de estados, textos es/en y conservación de datos |
+| TASK-020 | P-02 Confirmación `/confirm-email?token=...`: lectura del token, invocación `POST` solo tras pulsar el botón y todos los estados del diseño funcional | TASK-016, TASK-017 | SPEC-001 · CA-11, CA-12, CA-13, CA-14, CA-17 | Estados: inicial con token sin llamada automática a la API; token ausente/malformado sin llamada → enlace no válido; carga «Confirmando tu correo…»; éxito «Correo confirmado» con enlace «Ir a iniciar sesión» a `/login`; enlace ya utilizado con nota sin reenvío; enlace no válido; error de red/400/500 con botón «Reintentar» que reutiliza el token; no crea sesión ni cookie; textos es/en y `lang` correcto; foco en el encabezado de cada resultado y anuncios en región viva; tests cubren cada estado y que no se llama a la API en la carga inicial ni con token ausente |
+| TASK-021 | P-03 Transición a Login: enlaces/botones a `/login` desde P-01 y P-02, sin datos ni sesión | TASK-019, TASK-020 | SPEC-001 · CA-1, CA-3, CA-11 | Enlaces «Inicia sesión» (P-01) e «Ir a iniciar sesión» (P-02 éxito y estados que apliquen) apuntan a `/login` con objetivo ≥44 px y operables por teclado; la navegación es normal y no inicia sesión ni crea cookie; la ruta `/login` queda reservada a MOD-002 (no se implementa Login en este módulo); tests verifican destinos y ausencia de `Set-Cookie`/sesión |
+| TASK-022 | C-01 Plantilla de correo de confirmación es/en con los textos literales del diseño funcional | TASK-010 | SPEC-001 · REQ-021, RB-7 · CA-1, CA-13, CA-14, CA-17, CA-22 | Plantillas `es` y `en` seleccionadas por `language` con asunto, saludo, cuerpo, texto visible del enlace y nota de seguridad literales del diseño; `confirmationUrl = <APP_PUBLIC_URL sin barra final>/confirm-email?token=<token URL-encoded>`; sin contraseña, sin reenvío ni literales de otros estados; tests con transporte falso verifican ambos idiomas, el enlace y la ausencia de secretos/reenvío |
+| TASK-023 | Pruebas de conformidad visual y accesibilidad del módulo (tokens, contraste, foco, objetivos ≥44×44 px, reflow 320 px, i18n es/en) y medición de presupuestos frontend | TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022 | SPEC-001 · CA-1, CA-2, CA-6, CA-7, CA-8, CA-9, CA-11, CA-17, CA-22 | Suite automatizada verifica: tokens y valores de `system.md` v1.2 sin literales fuera de tokens; ratios de contraste declarados (≥4,5:1 texto, ≥3:1 interfaz/foco); axe-core 0 violaciones críticas o serias en P-01/P-02 en todos sus estados y es/en; foco visible y orden de tabulación; objetivos interactivos ≥44×44 px; reflow sin scroll horizontal a 320 px; `lang` sincronizado es/en; `prefers-reduced-motion`; regiones vivas; y presupuestos frontend de §Presupuestos de rendimiento (LCP ≤2,5 s, CLS ≤0,1, INP ≤200 ms, chunk ≤150 KB gzip) medidos y reportados. `pnpm lint && pnpm typecheck && pnpm test` en verde; evidencia adjunta para Fase 6 |
 
 ### Trazabilidad de la ampliación (D-1, D-2 y D-3)
 
 | Decisión | Contrato (`packages/contracts/openapi.yaml`) | Arquitectura | TASK |
 |---|---|---|---|
-| D-1 errores con código estable | `ErrorDetail.code` obligatorio y enum de códigos de detalle; ejemplos 422 actualizados | §2.3 UI traduce por `(error.code, detail.code)`; §5.1 lista de códigos y mapeo | TASK-011 (y TASK-001 para reglas compartidas) |
-| D-2 rutas frontend | Descripciones de alta/confirmación; `confirmationUrl` en arquitectura | §2.3 rutas `/register`, `/confirm-email?token=...`, `/login`; §4.1/§4.2/§7.2 composición del enlace | TASK-010, TASK-011 y tareas de interfaz |
-| D-3 idioma obligatorio | `RegisterUserRequest.language` requerido (`es`/`en`) → CA-22 | §1, §2.1 `Language`, §3.2, §4.1, §5.1, §6 (no se persiste), §7.2, §11 `APP_PUBLIC_URL` | TASK-001, TASK-004, TASK-005, TASK-010, TASK-011 y tareas de interfaz |
+| D-1 errores con código estable | `ErrorDetail.code` obligatorio y enum de códigos de detalle; ejemplos 422 actualizados | §2.3 UI traduce por `(error.code, detail.code)`; §5.1 lista de códigos y mapeo | TASK-011, TASK-017, TASK-019, TASK-020, TASK-023 (y TASK-001 para reglas compartidas) |
+| D-2 rutas frontend | Descripciones de alta/confirmación; `confirmationUrl` en arquitectura | §2.3 rutas `/register`, `/confirm-email?token=...`, `/login`; §4.1/§4.2/§7.2 composición del enlace | TASK-010, TASK-011, TASK-016, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
+| D-3 idioma obligatorio | `RegisterUserRequest.language` requerido (`es`/`en`) → CA-22 | §1, §2.1 `Language`, §3.2, §4.1, §5.1, §6 (no se persiste), §7.2, §11 `APP_PUBLIC_URL` | TASK-001, TASK-004, TASK-005, TASK-010, TASK-011, TASK-017, TASK-019, TASK-022, TASK-023 |
 
 `REQ-021` y `RB-7` quedan cubiertos por `CA-1` y `CA-22` (SPEC-001).
 
@@ -82,14 +96,14 @@ tiempos de Google y SMTP se miden aparte de los timeout configurados.
 | Hash scrypt (`N=2^15, r=8, p=3`) | ≤ 250 ms por hash en entorno de referencia |
 | Timeouts externos | CAPTCHA ≤ 5 s; SMTP ≤ 10 s; fallo cerrado |
 | Consultas por alta | ≤ 6, sin N+1 |
-| Frontend (tras 3b) | LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil; chunk de ruta ≤ 150 KB gzip |
-| Respuesta de validación en formulario (tras 3b) | ≤ 100 ms tras el evento |
+| Frontend (P-01/P-02, TASK-016 a TASK-023) | LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil; chunk de ruta ≤ 150 KB gzip |
+| Respuesta de validación en formulario (P-01) | ≤ 100 ms tras el evento |
 
 ## Presupuestos de accesibilidad
 
-Objetivo WCAG 2.1 AA (constitución §13). Se verifican en Fase 6 y en la revisión
-de conformidad de la Puerta 3b; las `TASK` de interfaz deben incluir su
-comprobación en el criterio de terminado.
+Objetivo WCAG 2.1 AA (constitución §13). La revisión de conformidad de la
+Puerta 3b (v1.2) fue **conforme**; la conformidad visual/accesibilidad se
+verifica en `TASK-023` y en Fase 6.
 
 | Criterio | Presupuesto verificable |
 |---|---|
@@ -104,37 +118,36 @@ comprobación en el criterio de terminado.
 | Idiomas | Español e inglés (CA-17) con `lang` correcto |
 | Mostrar contraseña | Control accesible con estado anunciado para contraseña y confirmación (CA-8) |
 
-## Tareas de interfaz pendientes (tras la Puerta 3b)
+## Ampliación UX/UI (Puerta 3b) y trazabilidad de tareas
 
-No se detallan como `TASK` en la Puerta 3a porque dependen del sistema visual y
-de los prototipos aprobados por el propietario. El arquitecto las añadirá a este
-plan tras la Puerta 3b y se aprobarán/publicarán con la Puerta 4. Cubrirán, como
-mínimo:
+La **Puerta 3b** fue aprobada por `dcs` el **2026-12-17** con el UX/UI **v1.2**
+conforme (`docs/design/prototypes/README.md`, `docs/design/prototypes/system.md`
+y prototipos de P-01, P-02 y C-01). El diseño funcional es
+`docs/design/MOD-001-registration.md`.
 
-- Formulario de registro en `/register` con campos (incluido el idioma
-  obligatorio `es`/`en`), estados de carga/error/éxito y consumo de la
-  validación compartida (SPEC-001 · REQ-021, RB-7 · CA-1, CA-2, CA-6, CA-7,
-  CA-22).
-- Control de mostrar/ocultar contraseña y confirmación (CA-8).
-- Widget de reCAPTCHA v2 y manejo del error de CAPTCHA (CA-9).
-- Mensaje genérico de correo ya existente y errores de red/servicio (CA-3, CA-4,
-  CA-21); traducción de errores por `(error.code, detail.code)` (D-1),
-  incluido `LANGUAGE_INVALID` (CA-22).
-- Pantalla de confirmación en `/confirm-email?token=...` y sus resultados
-  válido/ya usado/no válido (CA-11, CA-12, CA-13), ausencia de reenvío (CA-14) y
-  redirección a `/login` tras confirmar.
-- Servicio de API del módulo (sin `fetch` en componentes), internacionalización
-  español/inglés (CA-17) y no implementación de importación/administración
-  (CA-18, CA-20).
-- Verificación de accesibilidad (axe, teclado, contraste, anuncios) y de los
-  presupuestos frontend/UX definidos arriba.
+Las `TASK-016` a `TASK-023` añadidas arriba se **aprueban y publican con la
+Puerta 4** (todavía pendiente; no se registra en este cambio). No implementan
+pantallas fuera de alcance: no hay administración, importación ni reenvío
+(CA-14, CA-18, CA-20). El diseño funcional y el sistema visual prevalecen sobre
+los prototipos; no se copia DOM/CSS incrustado de los prototipos.
+
+| Pantalla / artefacto | TASK que lo cubre |
+|---|---|
+| P-01 Registro (`/register`) | TASK-016, TASK-017, TASK-018, TASK-019, TASK-021, TASK-023 |
+| P-02 Confirmación (`/confirm-email?token=...`) | TASK-016, TASK-017, TASK-020, TASK-021, TASK-023 |
+| P-03 Transición a Login (`/login`) | TASK-021 (enlazado desde TASK-019 y TASK-020) |
+| C-01 Plantilla de correo es/en | TASK-022 (sobre el adaptador de TASK-010) |
+| Sistema visual v1.2 en CSS de la app | TASK-016, TASK-023 |
+| Pruebas de conformidad visual/accesibilidad y presupuestos frontend | TASK-023 |
 
 ## Prerrequisitos
 
-- Aprobación de la Puerta 3a, incluida la aprobación de la dependencia nueva
-  `nodemailer` propuesta en ADR-0008 (constitución §2.1 y §18).
-- Diseño funcional `docs/design/MOD-001-registration.md` y, para las tareas de
-  interfaz, UX/UI aprobado en la Puerta 3b (`docs/design/prototypes/`).
+- Puerta 3a aprobada por `dcs` el 2026-12-17, incluida la dependencia nueva
+  `nodemailer` (ADR-0008 aceptado; constitución §2.1 y §18).
+- Diseño funcional `docs/design/MOD-001-registration.md` y UX/UI v1.2 aprobado
+  en la Puerta 3b por `dcs` el 2026-12-17 (`docs/design/prototypes/`).
+- Aprobación de la Puerta 4 para publicar y aprobar las `TASK-016` a `TASK-023`
+  en Taiga (pendiente).
 - PostgreSQL real para migraciones y pruebas de integración; migraciones
   ejecutadas como paso explícito de despliegue, no al arrancar la API.
 - Credenciales de Google reCAPTCHA (clave pública y secreta) y servidor SMTP con
@@ -154,5 +167,5 @@ mínimo:
 | Coste de scrypt en CPU/memoria bajo concurrencia | Medio | Rate limit, presupuesto de latencia y parámetros revisables por hash |
 | Bypass del rate limit por `X-Forwarded-For` falso | Alto | `trust proxy` explícito y limitado; IP de `req.ip` |
 | Desincronización entre `openapi.yaml` y `/openapi.json` | Medio | TASK-011 y comprobación de contrato en CI |
-| Aprobación no concedida de `nodemailer` | Medio | ADR-0008 explícito; no implementar el adaptador antes de Puerta 3a |
-| Dependencia del diseño/UX/UI para cerrar los CA de interfaz | Medio | Tareas de interfaz planificadas y bloqueadas por Puerta 3b |
+| Dependencia `nodemailer` | Medio | ADR-0008 aprobado en Puerta 3a (2026-12-17); versión fijada en lockfile y auditada en CI |
+| Ampliación UX/UI pendiente de publicación/aprobación | Medio | UX/UI v1.2 aprobado en Puerta 3b; `TASK-016` a `TASK-023` se aprueban y publican con la Puerta 4 |

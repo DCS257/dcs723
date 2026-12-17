@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCSTrader — Sistema visual · Split editorial</title>
+<style>
+  :root {
+    --ink: #221c35;
+    --muted: #5b5470;
+    --paper: #f1eef9;
+    --surface: #ffffff;
+    --border: #837c97;
+    --border-soft: #ddd6ea;
+    --brand-panel: #241a4d;
+    --brand-text: #f2eeff;
+    --brand-muted: #c3b9e6;
+    --accent: #f2a65a;
+    --primary: #3b2e8c;
+    --primary-hover: #2e2470;
+    --on-primary: #ffffff;
+    --focus: #0b5fff;
+    --error: #b42318;
+    --error-bg: #fdecea;
+    --placeholder: #6f6885;
+    --brand-glow: radial-gradient(circle, rgba(242,166,90,.22), transparent 68%);
+    --radius: 10px;
+    --font-display: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+    --font-ui: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background: var(--paper);
+    font-size: 16.5px;
+    line-height: 1.5;
+  }
+  .page { max-width: 1360px; margin: 0 auto; padding: 40px 40px 64px; }
+  header.doc { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--border-soft); padding-bottom: 22px; margin-bottom: 32px; }
+  header.doc h1 { font-family: var(--font-display); font-size: 36px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 6px; font-weight: 700; }
+  header.doc p { margin: 0; color: var(--muted); font-size: 15px; }
+  .doc-meta { text-align: right; font-size: 13px; color: var(--muted); }
+  section { margin-bottom: 36px; }
+  section > h2 { font-family: var(--font-display); font-size: 22px; letter-spacing: -0.01em; margin: 0 0 14px; font-weight: 700; }
+  .panel { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 26px 28px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .swatch { border: 1px solid var(--border-soft); border-radius: 10px; overflow: hidden; background: var(--surface); }
+  .swatch-color { height: 54px; border-bottom: 1px solid var(--border-soft); }
+  .swatch-body { padding: 10px 12px; font-size: 12.5px; line-height: 1.4; }
+  .swatch-body strong { display: block; font-family: var(--font-display); font-size: 13px; }
+  .swatch-body code { font-size: 12px; color: var(--muted); }
+
+  .type-row { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--border-soft); }
+  .type-row:first-child { border-top: 0; }
+  .type-meta { font-size: 12.5px; color: var(--muted); }
+  .t-h2 { font-family: var(--font-display); font-size: 42px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+  .t-h1 { font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1.18; letter-spacing: -0.02em; }
+  .t-lead { font-size: 17px; line-height: 1.6; }
+  .t-body { font-size: 16.5px; }
+  .t-label { font-size: 14px; font-weight: 600; }
+  .t-hint { font-size: 13px; color: var(--muted); }
+  .t-small { font-size: 12.5px; color: var(--muted); }
+
+  .measure-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .measure { background: var(--paper); border: 1px solid var(--border-soft); border-radius: 10px; padding: 14px 16px; font-size: 13px; }
+  .measure strong { display: block; font-family: var(--font-display); font-size: 14px; margin-bottom: 2px; }
+  .measure code { color: var(--muted); }
+  .bar { height: 8px; border-radius: 999px; background: var(--accent); margin-top: 10px; }
+
+  .components { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .comp-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 22px 24px; }
+  .comp-card h3 { font-family: var(--font-display); font-size: 16px; margin: 0 0 14px; font-weight: 700; }
+  .comp-note { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+
+  .field { display: grid; gap: 6px; margin-bottom: 14px; }
+  label, .group-label { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .req { color: var(--error); font-weight: 600; }
+  .hint { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+  input[type="email"], input[type="password"], input[type="text"], select {
+    width: 100%; min-height: 48px; padding: 11px 13px;
+    font: inherit; font-size: 15.5px; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  input::placeholder { color: var(--placeholder); }
+  select:invalid { color: var(--muted); }
+  input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+  .show-all {
+    display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 4px 2px;
+    background: none; border: 0; color: var(--primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .show-all:hover { text-decoration: underline; }
+  .captcha-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 78px; padding: 14px 16px; max-width: 320px;
+    background: #fbfbfb; border: 1px solid #c9c9c9; border-radius: 6px;
+  }
+  .captcha-check { display: inline-flex; align-items: center; gap: 12px; font-size: 14.5px; }
+  .captcha-check input { width: 24px; height: 24px; accent-color: var(--primary); margin: 0; }
+  .captcha-brand { text-align: right; font-size: 10px; line-height: 1.25; color: #5b6670; }
+  .captcha-brand strong { display: block; font-size: 11.5px; color: #3d4852; font-weight: 600; }
+  .submit {
+    width: 100%; min-height: 50px; margin-top: 4px;
+    background: var(--primary); color: #fff; border: 0; border-radius: var(--radius);
+    font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  .submit:hover { background: var(--primary-hover); }
+  .form-foot { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--border-soft); font-size: 14.5px; color: var(--muted); }
+  .form-foot a { color: var(--primary); font-weight: 600; }
+
+  .alert-error { background: var(--error-bg); color: var(--error); border: 1px solid var(--error); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; font-weight: 600; }
+
+  .brand-demo { background: var(--brand-panel); color: var(--brand-text); border-radius: 14px; padding: 28px 30px; position: relative; overflow: hidden; }
+  .brand-demo::after { content: ""; position: absolute; inset: auto -90px -110px auto; width: 260px; height: 260px; border-radius: 50%; background: var(--brand-glow); pointer-events: none; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; font-size: 18px; color: var(--brand-text); text-decoration: none; }
+  .brand-demo h4 { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 18px 0 8px; }
+  .brand-demo p { margin: 0 0 16px; color: var(--brand-muted); font-size: 15px; }
+
+  .motion-demo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .motion-btn { min-height: 44px; padding: 8px 18px; border: 0; border-radius: var(--radius); background: var(--primary); color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: background-color .15s ease; }
+  .motion-btn:hover { background: var(--primary-hover); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+  @media (max-width: 1000px) {
+    .swatches, .measure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .components { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .page { padding: 24px 16px 40px; }
+    .swatches, .measure-grid { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; gap: 4px; }
+    header.doc { flex-direction: column; align-items: flex-start; }
+    .doc-meta { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="doc">
+    <div>
+      <h1>Sistema visual · Split editorial</h1>
+      <p>DCSTrader · MOD-001 REGISTRO · derivado de <code>design/registro/01-split-editorial.html</code></p>
+    </div>
+    <div class="doc-meta">Versión 1.1<br>Fuente normativa: <code>docs/design/prototypes/system.md</code></div>
+  </header>
+
+  <section aria-labelledby="c-colores">
+    <h2 id="c-colores">Colores</h2>
+    <div class="swatches">
+      <div class="swatch"><div class="swatch-color" style="background:#221c35"></div><div class="swatch-body"><strong>--ink</strong><code>#221c35</code><br>Texto principal</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#5b5470"></div><div class="swatch-body"><strong>--muted</strong><code>#5b5470</code><br>Ayudas y secundarios</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#f1eef9"></div><div class="swatch-body"><strong>--paper</strong><code>#f1eef9</code><br>Fondo del formulario</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#ffffff"></div><div class="swatch-body"><strong>--surface</strong><code>#ffffff</code><br>Campos y tarjetas</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#837c97"></div><div class="swatch-body"><strong>--border</strong><code>#837c97</code><br>Borde de campos</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#ddd6ea"></div><div class="swatch-body"><strong>--border-soft</strong><code>#ddd6ea</code><br>Separadores</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#241a4d"></div><div class="swatch-body"><strong>--brand-panel</strong><code>#241a4d</code><br>Panel de marca</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#f2eeff"></div><div class="swatch-body"><strong>--brand-text</strong><code>#f2eeff</code><br>Texto sobre panel</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#c3b9e6"></div><div class="swatch-body"><strong>--brand-muted</strong><code>#c3b9e6</code><br>Secundario en panel</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#f2a65a"></div><div class="swatch-body"><strong>--accent</strong><code>#f2a65a</code><br>Acento y gráfico</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#3b2e8c"></div><div class="swatch-body"><strong>--primary</strong><code>#3b2e8c</code><br>Botón y enlaces</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#2e2470"></div><div class="swatch-body"><strong>--primary-hover</strong><code>#2e2470</code><br>Hover primario</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#0b5fff"></div><div class="swatch-body"><strong>--focus</strong><code>#0b5fff</code><br>Contorno de foco</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#b42318"></div><div class="swatch-body"><strong>--error</strong><code>#b42318</code><br>Error y obligatorio</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#fdecea"></div><div class="swatch-body"><strong>--error-bg</strong><code>#fdecea</code><br>Fondo de error</div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#fbfbfb;border-bottom:1px solid #c9c9c9"></div><div class="swatch-body"><strong>CAPTCHA</strong><code>#fbfbfb · #c9c9c9</code><br>Superficie y borde</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-tipografia">
+    <h2 id="c-tipografia">Tipografía</h2>
+    <div class="panel">
+      <div class="type-row">
+        <div class="type-meta">--font-display<br>Trebuchet MS · 700</div>
+        <div class="t-h2">Crear una cuenta</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">h1 · 32 px / 1.18 · 700</div>
+        <div class="t-h1">Crear una cuenta</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">--font-ui · Palatino Linotype</div>
+        <div class="t-lead">Regístrate con tu correo electrónico y una contraseña.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Cuerpo · 16.5 px / 1.5</div>
+        <div class="t-body">Regístrate con tu correo electrónico y una contraseña.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Etiqueta · 14 px · 600</div>
+        <div class="t-label">Correo electrónico <span class="req">*</span></div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Ayuda · 13 px / 1.45</div>
+        <div class="t-hint">Se usa tal cual lo escribes: sin espacios y distinguiendo mayúsculas y minúsculas.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">Metadato · 12.5 px</div>
+        <div class="t-small">Texto de metadato en 12.5 px</div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-medidas">
+    <h2 id="c-medidas">Espaciado, radios y sombras</h2>
+    <div class="measure-grid">
+      <div class="measure"><strong>Radio</strong><code>--radius: 10px</code><div class="bar" style="border-radius:10px"></div></div>
+      <div class="measure"><strong>CAPTCHA</strong><code>radio 6px</code><div class="bar" style="border-radius:6px"></div></div>
+      <div class="measure"><strong>Separación de campos</strong><code>17px</code><div class="bar" style="width:17px;border-radius:999px"></div></div>
+      <div class="measure"><strong>Campo</strong><code>min-height 48px · padding 11px 13px</code><div class="bar" style="height:20px;border-radius:10px"></div></div>
+      <div class="measure"><strong>Botón primario</strong><code>min-height 50px</code><div class="bar" style="height:24px;border-radius:10px"></div></div>
+      <div class="measure"><strong>Panel de marca</strong><code>padding 48px 56px · gap 40px</code><div class="bar" style="height:16px;border-radius:999px"></div></div>
+      <div class="measure"><strong>Área táctil</strong><code>44px × 44px</code><div class="bar" style="width:44px;height:44px;border-radius:8px"></div></div>
+      <div class="measure"><strong>Sombra</strong><code>ninguna</code><div class="bar" style="background:var(--border-soft)"></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-componentes">
+    <h2 id="c-componentes">Componentes</h2>
+    <div class="components">
+      <div class="comp-card">
+        <h3>Formulario de registro</h3>
+        <div class="field">
+          <label for="demo-email">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
+          <input id="demo-email" type="email" aria-describedby="demo-email-hint">
+          <p class="hint" id="demo-email-hint">Se usa tal cual lo escribes: sin espacios y distinguiendo mayúsculas y minúsculas.</p>
+        </div>
+        <div class="field">
+          <label for="demo-password">Contraseña <span class="req" aria-hidden="true">*</span></label>
+          <input id="demo-password" type="password" aria-describedby="demo-password-hint">
+          <p class="hint" id="demo-password-hint">Entre 8 y 15 caracteres, con al menos una mayúscula, una minúscula, un número y un símbolo ASCII (por ejemplo, ! @ # $).</p>
+        </div>
+        <button class="show-all" type="button" id="demo-toggle" aria-pressed="false" aria-controls="demo-password">
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M1.8 10s3-5.2 8.2-5.2S18.2 10 18.2 10s-3 5.2-8.2 5.2S1.8 10 1.8 10Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <circle cx="10" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          </svg>
+          <span id="demo-toggle-text">Mostrar contraseñas</span>
+        </button>
+        <div class="field">
+          <label for="demo-language">Idioma <span class="req" aria-hidden="true">*</span></label>
+          <select id="demo-language" required>
+            <option value="" selected>Selecciona un idioma</option>
+            <option value="es">Español (es)</option>
+            <option value="en">English (en)</option>
+          </select>
+          <p class="hint">El correo de confirmación se enviará en este idioma.</p>
+        </div>
+        <button class="submit" type="button">Registrarme</button>
+        <p class="form-foot">¿Ya tienes cuenta? <a href="/login">Inicia sesión</a></p>
+        <p class="comp-note">Campos de 48 px, radio 10 px, foco de 3 px y botón primario de ancho completo.</p>
+      </div>
+
+      <div class="comp-card">
+        <h3>CAPTCHA y estados</h3>
+        <div class="field">
+          <span class="group-label" id="demo-captcha-label">Verificación de seguridad <span class="req" aria-hidden="true">*</span></span>
+          <div class="captcha-box" role="group" aria-labelledby="demo-captcha-label">
+            <label class="captcha-check" for="demo-captcha">
+              <input id="demo-captcha" type="checkbox">
+              <span>No soy un robot</span>
+            </label>
+            <span class="captcha-brand" aria-hidden="true"><strong>reCAPTCHA</strong>Privacidad · Términos</span>
+          </div>
+        </div>
+        <div class="alert-error" role="alert">El CAPTCHA no es válido o ha caducado. Vuelve a intentarlo.</div>
+        <p class="comp-note">Caja de 320 px como máximo, 78 px de alto y radio 6 px; error con texto e indicador textual, no solo color.</p>
+
+        <h3 style="margin-top:22px">Botón primario y movimiento</h3>
+        <div class="motion-demo">
+          <button class="motion-btn" type="button">Registrarme</button>
+          <span class="comp-note" style="margin:0">Hover: <code>--primary-hover</code> · transición <code>.15s ease</code> · se desactiva con <code>prefers-reduced-motion</code>.</span>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <h3>Panel de marca y wordmark</h3>
+        <div class="brand-demo">
+          <a class="wordmark" href="/" aria-label="DCSTrader, inicio" style="min-height:44px">
+            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+              <rect x="1" y="1" width="24" height="24" rx="6" fill="var(--accent)"/>
+              <path d="M6 17l4-5 3.5 2.5L19 8" fill="none" stroke="var(--brand-panel)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="19" cy="8" r="2.1" fill="var(--brand-panel)"/>
+            </svg>
+            DCSTrader
+          </a>
+        </div>
+        <p class="comp-note">Panel <code>--brand-panel</code> con resplandor <code>rgba(242,166,90,.22)</code>; texto <code>--brand-text</code> y secundario <code>--brand-muted</code>.</p>
+      </div>
+
+      <div class="comp-card">
+        <h3>Contraste verificado (WCAG AA)</h3>
+        <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.8">
+          <li>#ffffff sobre #3b2e8c · 10.74:1</li>
+          <li>#f2eeff sobre #241a4d · 13.87:1</li>
+          <li>#c3b9e6 sobre #241a4d · 8.57:1</li>
+          <li>#f2a65a sobre #241a4d · 7.80:1</li>
+          <li>#221c35 sobre #ffffff · 16.34:1</li>
+          <li>#5b5470 sobre #ffffff · 7.13:1</li>
+          <li>#5b5470 sobre #f1eef9 · 6.22:1</li>
+          <li>#b42318 sobre #ffffff · 6.57:1</li>
+          <li>#0b5fff sobre #f1eef9 · 4.48:1 (foco)</li>
+        </ul>
+        <p class="comp-note">Sin sombras; la jerarquía se construye con color, borde y tipografía.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    var toggle = document.getElementById("demo-toggle");
+    var text = document.getElementById("demo-toggle-text");
+    var pw = document.getElementById("demo-password");
+    toggle.addEventListener("click", function () {
+      var show = toggle.getAttribute("aria-pressed") !== "true";
+      toggle.setAttribute("aria-pressed", String(show));
+      text.textContent = show ? "Ocultar contraseñas" : "Mostrar contraseñas";
+      pw.type = show ? "text" : "password";
+    });
+  })();
+</script>
+</body>
+</html>
