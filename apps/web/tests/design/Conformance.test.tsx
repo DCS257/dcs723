@@ -27,6 +27,12 @@ afterEach(() => {
   window.history.pushState({}, "", "/");
 });
 
+// axe-core recorre el DOM varias veces por idioma y estado; en el runner de CI
+// supera el timeout por defecto de 5 s aunque en local termine en menos de 2 s.
+// Un timeout mayor no debilita ninguna aserción: si axe encuentra violaciones,
+// el test sigue fallando.
+const AXE_TEST_TIMEOUT_MS = 30_000;
+
 const webRoot = path.resolve(process.cwd());
 const srcRoot = path.join(webRoot, "src");
 const repoRoot = path.resolve(webRoot, "../..");
@@ -397,7 +403,7 @@ describe("conformidad con el sistema visual v1.2", () => {
       await expectNoSeriousAxeViolations(successRender.container);
       cleanup();
     }
-  });
+  }, AXE_TEST_TIMEOUT_MS);
 
   it("no viola axe-core en P-02 en sus estados principales y es/en", async () => {
     for (const language of ["es", "en"] as const) {
@@ -466,5 +472,5 @@ describe("conformidad con el sistema visual v1.2", () => {
       await expectNoSeriousAxeViolations(invalidView.container);
       cleanup();
     }
-  });
+  }, AXE_TEST_TIMEOUT_MS);
 });
