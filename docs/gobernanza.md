@@ -98,6 +98,17 @@ solo constaba en `runbook/git.md`, que además no listaba rama para las fases 0,
 ni 7, y `docs/gobernanza.md` no la exigía.
 *Dueño:* orchestrator.
 
+**R-15 — Ninguna prueba depende del timeout por defecto de 5 s de Vitest. Las
+que ejecutan herramientas costosas (p. ej. axe-core) o recorren varios estados
+declaran un timeout explícito proporcionado a su coste, y el criterio de verde es
+el runner de CI, no solo la máquina local.**
+*Incidente:* el job `test` del pipeline #155 falló porque los tests de axe en
+`Conformance.test.tsx` superaban los 5 s en el runner del NAS; al expirar, el
+`axe.run` en vuelo siguió activo y el test siguiente falló en cascada con «Axe
+is already running».
+*Dueño:* test-engineer (declara y verifica en CI); implementer (pruebas
+unitarias).
+
 ## B. Contexto
 
 ### B.1 Entorno
