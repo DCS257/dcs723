@@ -483,5 +483,11 @@ No se movió ninguna tarea.
 
 ## Puerta 5 — Entrega
 
-- **Aprobado por:** pendiente (la registra el orchestrator a solicitud) ·
-  **Fecha:** pendiente
+- **Aprobado por:** dcs · **Fecha:** 2026-12-17
+- **Registro:** aprobación registrada a solicitud del orchestrator el
+  2026-12-17, con el veredicto `CONFORME` y las decisiones del propietario
+  **P-1** (desviación aceptada del presupuesto de scrypt) y **P-2** (Lighthouse
+  LCP/CLS/INP fuera del alcance de MOD-001) como contexto. La sección «Puerta 5
+  — Entrega» de la primera ejecución (`NO CONFORME`) se conserva como histórica
+  y queda superada por esta aprobación final.
+- **Efecto:** cierre de la Puerta 5 de MOD-001 / SPEC-001.
