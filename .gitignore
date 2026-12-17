@@ -32,3 +32,5 @@ playwright-report/
 blob-report/
 
 .scannerwork
+
+/design/
