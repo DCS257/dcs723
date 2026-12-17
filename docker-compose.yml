@@ -107,6 +107,10 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api/v1}
         VITE_RECAPTCHA_SITE_KEY: ${VITE_RECAPTCHA_SITE_KEY:?define VITE_RECAPTCHA_SITE_KEY en .env}
+    environment:
+      # CSP de la web: debe incluir el origen de la API configurado en
+      # VITE_API_URL cuando web y API no comparten origen.
+      CSP_CONNECT_SRC: "${CSP_CONNECT_SRC:-'self' https://www.google.com http://localhost:3000}"
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-8080}:80"

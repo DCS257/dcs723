@@ -44,6 +44,9 @@ export POSTGRES_HOST_PORT="${E2E_DB_PORT:-5532}"
 export VITE_API_URL="http://localhost:${API_PORT}/api/v1"
 export CORS_ORIGIN="http://localhost:${WEB_PORT}"
 export E2E_BASE_URL="http://localhost:${WEB_PORT}"
+# La web y la API están en orígenes distintos: la CSP de la web debe
+# permitir el origen de la API en connect-src.
+export CSP_CONNECT_SRC="'self' https://www.google.com http://localhost:${API_PORT}"
 
 port_in_use() {
   local port="$1"
