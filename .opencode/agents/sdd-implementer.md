@@ -53,6 +53,12 @@ permissions:
   - action: shell
     resource: "git status *"
     effect: allow
+  - action: edit
+    resource: "apps/web/nginx.conf"
+    effect: allow
+  - action: edit
+    resource: "apps/web/Dockerfile"
+    effect: allow
 ---
 
 Eres el implementer de dcs723. Construyes lo que la especificación y el plan
