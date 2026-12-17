@@ -137,6 +137,7 @@ unitarias).
 | Las pruebas unitarias las escribe el implementer bajo `tests/`; integración, contrato y E2E son del test-engineer | El estándar ya ubica todas las pruebas bajo `tests/` en ruta espejo | `AGENTS.md`, `docs/standards/files-and-directories.md` |
 | El UX/UI se aprueba por el propietario en la Puerta 3b tras el diseño funcional y previa revisión de conformidad del designer; sistema visual normativo en `docs/design/prototypes/system.md` | El diseño funcional no fija apariencia y el hueco se rellenó improvisando CSS | R-13, `AGENTS.md`, `runbook/design.md` |
 | Al aprobarse la Puerta 5, las historias del módulo pasan a `Archived` en Taiga mediante la capa de integración | Cierra el ciclo del módulo en el tablero y evita confundir una historia entregada con una en curso | Decisión del propietario (dcs, 2026-12-17); `runbook/taiga.md` §Tablero, R-9 |
+| En MOD-001 (piloto), los presupuestos wall-clock se verifican en el entorno local de referencia; en CI sobre el NAS se miden y reportan, y solo bloquean los controles deterministas (consultas por alta y presupuestos con hasher rápido) | El runner del NAS tiene CPU limitada (scrypt ~721 ms frente a ~338 ms local) y un presupuesto absoluto de tiempo no es fiable en ese entorno | Decisión del propietario (dcs, 2026-12-17); P-1 en `docs/plan/SPEC-001.md` y `docs/architecture/MOD-001-registration.md` |
 
 ### B.3 Problemas conocidos
 
