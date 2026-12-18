@@ -9,7 +9,7 @@
 | MOD | Nombre | Estado | Aprobado por | Fecha |
 |---|---|---|---|---|
 | MOD-001 | Módulo de Registro | Entregado | dcs | 2026-12-17 |
-| MOD-002 | Módulo de Login | Detectado | — | — |
+| MOD-002 | Módulo de Login | En alcance | dcs | 2026-12-18 |
 | MOD-003 | Módulo de Recuperar contraseña | Detectado | — | — |
 | MOD-004 | Configuración | Detectado | — | — |
 | MOD-005 | Dashboard | Detectado | — | — |
@@ -21,9 +21,9 @@ Estados admitidos: `Detectado`, `En alcance`, `Especificado`, `Verificado`, `Ent
 
 ## Alcance aprobado
 
-- Módulo en alcance: `MOD-001` — Módulo de Registro
-- Orden de implementación: `1. MOD-001` — Módulo de Registro
-- Aprobado por: dcs · Fecha: 2026-12-17
+- Módulo en alcance: `MOD-002` — Módulo de Login
+- Orden de implementación: `1. MOD-001` — Módulo de Registro; `2. MOD-002` — Módulo de Login
+- Aprobado por: dcs · Fecha: 2026-12-18
 
 ## Notas
 
