@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 
 import {
+  FRONTEND_FORGOT_PASSWORD_ROUTE,
   FRONTEND_LOGIN_ROUTE,
   FRONTEND_ROOT_ROUTE,
 } from "@dcs723/contracts/registration-validation";
@@ -60,6 +61,10 @@ const Routes = () => {
     page = <LoginPage />;
   } else if (path === FRONTEND_ROOT_ROUTE) {
     page = <RootPage />;
+  } else if (path === FRONTEND_FORGOT_PASSWORD_ROUTE) {
+    // Ruta reservada a MOD-003: MOD-002 no implementa lógica ni pantalla de
+    // recuperación de contraseña.
+    page = <main className="route-reserved" />;
   }
 
   return <Suspense fallback={<RouteLoading />}>{page}</Suspense>;

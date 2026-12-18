@@ -97,6 +97,21 @@ describe("App y rutas con carga diferida", () => {
     });
   });
 
+  it("mantiene /forgot-password reservada sin renderizar Registro ni recuperación", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    window.history.pushState({}, "", "/forgot-password");
+    render(<App />);
+
+    await waitFor(() => {
+      expect(document.querySelector("main.route-reserved")).not.toBeNull();
+    });
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(screen.queryByText(/recuperar|forgot|reset/i)).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("actualiza la ruta al recibir popstate sin crear sesión", async () => {
     vi.stubGlobal("fetch", stubSessionFetch(false));
     window.history.pushState({}, "", "/register");

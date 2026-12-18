@@ -96,8 +96,47 @@ const encodeBase64Url = (bytes: Uint8Array): string => {
   return output;
 };
 
-const utf8Bytes = (value: string): Uint8Array =>
-  new TextEncoder().encode(value);
+/**
+ * Codificación UTF-8 manual para no depender de `TextEncoder`, que no existe
+ * en la librería `ES2022` del paquete de contratos (build sin DOM ni Node).
+ */
+const utf8Bytes = (value: string): Uint8Array => {
+  const bytes: number[] = [];
+  for (let index = 0; index < value.length; index += 1) {
+    let codePoint = value.charCodeAt(index);
+    if (
+      codePoint >= 0xd800 &&
+      codePoint <= 0xdbff &&
+      index + 1 < value.length
+    ) {
+      const next = value.charCodeAt(index + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        codePoint =
+          0x10000 + ((codePoint - 0xd800) << 10) + (next - 0xdc00);
+        index += 1;
+      }
+    }
+    if (codePoint <= 0x7f) {
+      bytes.push(codePoint);
+    } else if (codePoint <= 0x7ff) {
+      bytes.push(0xc0 | (codePoint >> 6), 0x80 | (codePoint & 0x3f));
+    } else if (codePoint <= 0xffff) {
+      bytes.push(
+        0xe0 | (codePoint >> 12),
+        0x80 | ((codePoint >> 6) & 0x3f),
+        0x80 | (codePoint & 0x3f),
+      );
+    } else {
+      bytes.push(
+        0xf0 | (codePoint >> 18),
+        0x80 | ((codePoint >> 12) & 0x3f),
+        0x80 | ((codePoint >> 6) & 0x3f),
+        0x80 | (codePoint & 0x3f),
+      );
+    }
+  }
+  return Uint8Array.from(bytes);
+};
 
 /**
  * SHA-256 puro (FIPS 180-4) en hexadecimal. Se implementa sin `node:crypto`
@@ -200,9 +239,15 @@ export const hashTokenSha256 = (token: string): string => {
     .join("");
 };
 
+interface CryptoLike {
+  getRandomValues(array: Uint8Array): Uint8Array;
+}
+
 /** Genera un token opaco de 32 bytes en `base64url` (43 caracteres). */
 export const generateOpaqueToken = (): string => {
-  const cryptoApi = globalThis.crypto;
+  const cryptoApi = (
+    globalThis as unknown as { crypto?: CryptoLike }
+  ).crypto;
   if (cryptoApi === undefined || typeof cryptoApi.getRandomValues !== "function") {
     throw new Error("No hay fuente criptográfica disponible");
   }
