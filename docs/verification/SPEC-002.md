@@ -268,3 +268,166 @@ tarea ni historia a `Done`.
 
 - **Aprobado por:** pendiente (no solicitada; veredicto `NO CONFORME`) ·
   **Fecha:** pendiente
+
+## Re-verificación 2026-12-18 — Correcciones de Fase 5 (`46a5380`)
+
+- **Veredicto:** **NO CONFORME** (F-1 y F-2 cerrados; nuevo defecto **F-3**
+  bloqueante en P-04).
+- **Rama:** `feat/MOD-002-fase6-verificacion` (con el merge de las correcciones
+  de Fase 5 `46a5380`).
+- **Alcance:** MOD-002 · SPEC-002. Ediciones OWASP vigentes consultadas el
+  **2026-12-18**: OWASP Top 10:2025 y OWASP API Security Top 10:2023.
+
+### Estado de F-1 y F-2
+
+- **F-1 · CERRADO con evidencia.** `packages/contracts/src/registration-validation.ts`
+  sustituye `TextEncoder` por un codificador UTF-8 manual (`utf8Bytes`) y tipa
+  el acceso a `globalThis.crypto` mediante `CryptoLike`. En `pnpm e2e` los
+  pasos `RUN pnpm --filter @dcs723/contracts build` de `api` y `web` terminan
+  `DONE`; también terminan `DONE` los builds `tsc -p tsconfig.build.json` de
+  `api` y `web` (`tsc && vite build`, 49 módulos) y se construyen y arrancan
+  las imágenes `dcs723-e2e-api`, `dcs723-e2e-web` y `dcs723-e2e-migrate`.
+- **F-2 · CERRADO con evidencia.** `apps/web/src/App.tsx` atiende
+  `FRONTEND_FORGOT_PASSWORD_ROUTE` con `<main className="route-reserved" />`
+  (ruta reservada vacía, sin lógica ni pantalla de recuperación). La prueba
+  unitaria nueva `App.test.tsx::mantiene /forgot-password reservada sin
+  renderizar Registro ni recuperación` pasa (web 153/153) y el escenario E2E
+  nuevo `login.spec.ts::P-03: /forgot-password es una ruta reservada vacía sin
+  recuperación ni registro` pasa en Chromium (sin `heading`, sin `form`, sin
+  texto de recuperación y sin llamadas a `/api/v1/`).
+
+### Comandos ejecutados
+
+- `pnpm test` → **exit 0**. `packages/contracts`: 30/30; `apps/api`: 280/280;
+  `apps/web`: 153/153. Total **463 pruebas en verde**, sin regresiones.
+- `pnpm test:coverage` → **exit 0**. Umbrales sin rebajar:
+  - API: **96,09 %** líneas/statements · **85,96 %** ramas · **93,41 %**
+    funciones.
+  - Web: **93,99 %** líneas/statements · **89,29 %** ramas · **92,38 %**
+    funciones.
+  - PostgreSQL 16 real (`dcs723_test`, `dcs723_migrate_test`,
+    `dcs723_perf_test`): las cuatro migraciones se aplican, revierten y
+    re-aplican tres veces seguidas; sin regresiones.
+- `pnpm e2e` → **exit 1**. El stack E2E se construye y arranca correctamente;
+  Playwright ejecuta **19 pruebas: 18 pasan y 1 falla** por el defecto **F-3**
+  (`login.spec.ts::P-01 → P-04 → P-02 → P-01: login exitoso, raíz autenticada
+  y logout con aviso`). Pasan health/CSP, registro, confirmación, los estados
+  de error de login (401/429/503/403 con reintento/red), i18n en, P-01b/P-04,
+  la ruta reservada `/forgot-password`, la conformidad visual de login y el
+  resto de flujos.
+- `pnpm lint` / `pnpm typecheck` → no ejecutables por la política de permisos
+  del rol (`Permission denied: shell`); los builds `tsc -p tsconfig.build.json`
+  de `contracts`, `api` y `web` pasan dentro de `pnpm e2e`.
+
+### Defecto F-3 (bloqueante)
+
+- **F-3 · Bloqueante · Dueño: implementer (TASK-017/TASK-023, layout de P-04).**
+  En la página raíz autenticada P-04 (`/`), el selector global de idioma
+  (`.language-switcher`, `position: fixed; top: 12px; right: 12px; z-index: 20`)
+  se superpone al botón «Cerrar sesión» (`#logout-button`, dentro de
+  `.root-tools`, alineado a la esquina superior derecha). El botón recibe el
+  foco y el logout del backend funciona, pero el clic de puntero en su centro
+  lo intercepta el botón «Español» del selector de idioma; el usuario no puede
+  cerrar sesión con el ratón desde P-04.
+  - **Reproducción:** `pnpm e2e` → 1 fallo / 18 pass. Diagnóstico en el test:
+    `rect = {top:24, right:1256, bottom:74, left:1122}` a 1280×720 y
+    `document.elementFromPoint(centro)` devuelve
+    `{"targetTag":"BUTTON","targetId":"","targetText":"Español"}` en lugar de
+    `logout-button`.
+  - **Efecto:** incumple CA-9 en su camino observable de interfaz (el usuario
+    autenticado no puede cerrar sesión con el puntero en P-04) y el presupuesto
+    de accesibilidad de controles no ocultados/operables; la sesión sí se
+    invalida cuando el logout se invoca por API o teclado.
+  - **Evidencia:** `apps/e2e/tests/login.spec.ts` (aserción
+    `elementFromPoint` antes de `logoutButton.click()`), salida de `pnpm e2e`
+    (18 passed / 1 failed) y `apps/e2e/test-results/.../error-context.md`.
+  - **No corregido** por el test-engineer (prohibido editar producción).
+
+### Matriz de cobertura actualizada
+
+| CA | Resultado en esta re-verificación | Evidencia nueva o vigente |
+|---|---|---|
+| CA-1 | CONFORME | Integración `auth-flow.test.ts::CA-1 y CA-10`; E2E login llega a P-04 y verifica sesión/raíz (el fallo posterior es F-3) |
+| CA-2 | CONFORME | `auth-flow.test.ts::CA-2, CA-3, CA-4 y CA-19`; E2E 401 en verde |
+| CA-3 | CONFORME | `auth-flow.test.ts`; E2E 401 en verde |
+| CA-4 | CONFORME | `auth-flow.test.ts`; unitarios `login-user.test.ts`; E2E 401 en verde |
+| CA-5 | CONFORME | `auth-flow.test.ts::CA-5` |
+| CA-6 | CONFORME | `auth-flow.test.ts::CA-6` (stub `siteverify`); E2E 401/503/red en verde |
+| CA-7 | CONFORME | `auth-flow.test.ts::CA-7`; E2E 429 en verde |
+| CA-8 | CONFORME | `auth-flow.test.ts::CA-8`; E2E verifica ausencia de «recordarme»/caducidad y P-01b |
+| CA-9 | **NO CONFORME** | Backend/logout y P-01b pasan, pero en P-04 el clic de «Cerrar sesión» queda cubierto por el selector de idioma (F-3) |
+| CA-10 | CONFORME | `auth-flow.test.ts::CA-1 y CA-10` |
+| CA-11 | CONFORME | `auth-flow.test.ts::CA-11` y `CA-18`; E2E 403 con reintento en verde |
+| CA-12 | CONFORME | `auth-flow.test.ts::CA-12` |
+| CA-13 | CONFORME | E2E `P-03: /forgot-password es una ruta reservada vacía…` en verde; `App.test.tsx` P-03 en verde; F-2 cerrado |
+| CA-14 | CONFORME | `LoginPage.test.tsx`, `App.test.tsx`, `LoginConformance.test.tsx`; E2E `?lang=en` y cambio a español en verde |
+| CA-15 | CONFORME | `auth-flow.test.ts::CA-15` |
+| CA-16 | CONFORME | `auth-flow.test.ts::CA-16`; `security.test.ts` |
+| CA-17 | CONFORME | Este informe, OWASP consulta 2026-12-18; sin hallazgos de seguridad abiertos; F-3 es defecto de UI, no de control OWASP |
+| CA-18 | CONFORME | `auth-flow.test.ts::CA-18`; E2E P-01b/P-04 (redirección sin sesión a `/login`) en verde |
+| CA-19 | CONFORME | `auth-flow.test.ts::CA-2, CA-3, CA-4 y CA-19`; E2E 401 en verde |
+
+Criterios sin cobertura: **ninguno**. Único criterio no conforme: **CA-9** por
+F-3.
+
+### Conformidad visual y rendimiento (evidencia que faltaba por F-1)
+
+- **Conformidad visual en Chromium (`login.spec.ts::conformidad visual…`, en
+  verde):** a 320 px sin scroll horizontal (`scrollWidth <= clientWidth`);
+  objetivos táctiles ≥44×44 px en `#email`, `#password`, `#toggle-password`,
+  `#submit-btn`, `.captcha-audio`, `#login-forgot-link` y `.language-button`;
+  foco visible en `#submit-btn` (`outline-style: solid`, ancho ≥2 px);
+  contraste ≥4,5:1 en título sobre `--paper`, texto de botón sobre `--primary`
+  y alerta sobre `--error-bg`; tokens `--primary=#3b2e8c`,
+  `--ink=#221c35`, `--focus=#0b5fff`. Capturas generadas:
+  `docs/verification/evidence/mod-002-login-320.png` y
+  `docs/verification/evidence/mod-002-login-desktop.png`.
+- **Tokens, ratios y axe-core:** `Conformance.test.tsx` y
+  `LoginConformance.test.tsx` en verde (P-01, P-01b, P-04, es/en).
+- **P-04:** la superposición del selector de idioma sobre «Cerrar sesión» es
+  F-3; la conformidad visual de P-04 no se declara cumplida.
+- **Chunk gzip (build de `web` en `pnpm e2e`):** entrada `index-*.js`
+  **50,77 KB gzip**, `LoginPage` **2,26 KB gzip**, `RootPage` **0,58 KB gzip**,
+  CSS **2,73 KB gzip** (≤150 KB gzip).
+- **Rendimiento (última ejecución de `pnpm test:coverage`, PostgreSQL real):**
+  login interno p95 **450,14 ms** / p99 **450,14 ms** (≤800 / ≤1500);
+  login extremo con CAPTCHA simulado 100 ms p95 **495,73 ms** (≤2500);
+  session p95 **5,26 ms** (≤100); logout p95 **5,92 ms** (≤100); rate limit
+  check p95 **2,35 ms** / recordFailure p95 **5,32 ms** (≤50); búsqueda usuario
+  p95 **1,59 ms** / sesión por hash p95 **1,09 ms** (≤20); **5** consultas por
+  login (≤7, sin N+1); scrypt mediana **322,77 ms** (muestras 322,4–336,6 ms;
+  P-1 aceptada en entorno local).
+- **Interacción de formulario ≤100 ms:** `LoginConformance` midió **7,16 ms**
+  en `pnpm test`; 27,58 ms en `test:coverage` la validación del registro.
+- **Lighthouse móvil (LCP/CLS/INP):** sigue **NO VERIFICADO** (sin herramienta
+  en este rol y sin decisión del propietario que lo retire para MOD-002).
+
+### Desviaciones declaradas
+
+| Id | Norma | Estado en esta re-verificación |
+|---|---|---|
+| D-1 | OWASP Top 10:2025 A07 Authentication Failures (sin MFA) | Vigente; aceptada por dcs (2026-12-18) |
+| D-2 | OWASP Top 10:2025 A09 (sin alertas en tiempo real) | Vigente; aceptada por dcs (2026-12-18) |
+| D-3 | §3.1 Gestión de sesiones y OWASP Top 10:2025 A07 (sesión sin caducidad) | Vigente; aceptada por dcs (2026-12-18) |
+| F-1 | Compilación de `@dcs723/contracts` | **Cerrado** (build contracts/api/web y E2E construyen) |
+| F-2 | Ruta `/forgot-password` con fallback a Registro | **Cerrado** (ruta reservada vacía; unitario y E2E en verde) |
+| F-3 | P-04: selector de idioma superpuesto a «Cerrar sesión» | **Abierto · bloqueante** (ver §Defecto F-3) |
+
+### Conclusión
+
+F-1 y F-2 quedan cerrados con evidencia: el build de `@dcs723/contracts` pasa
+y las imágenes Docker/E2E se construyen y arrancan; `/forgot-password` es una
+ruta reservada vacía verificada en unitario y en Chromium. Las 463 pruebas y
+la cobertura siguen en verde, los presupuestos de rendimiento de backend se
+cumplen y la conformidad visual de Login (320 px, escritorio, objetivos, foco,
+contraste y capturas) queda verificada. Sin embargo, `pnpm e2e` falla en 1 de
+19 pruebas por el defecto bloqueante **F-3**: en P-04 el selector global de
+idioma cubre el centro del botón «Cerrar sesión», impidiendo cerrar sesión con
+el puntero; **CA-9 queda NO CONFORME** y el veredicto es **NO CONFORME**. No se
+mueven historias a `Done`.
+
+### Tablero (R-7/R-9)
+
+Dado el veredicto `NO CONFORME`, no se movió ninguna historia a `Done`. Las
+historias `US-001`–`US-007` permanecen en **`In progress`**; no se movió ninguna
+tarea.
