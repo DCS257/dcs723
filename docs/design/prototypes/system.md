@@ -1,9 +1,9 @@
 # Sistema visual — DCSTrader
 
 - **Versión:** 1.3
-- **Aprobado por:** dcs · **Fecha:** 2026-12-17 (Puerta 3b, MOD-001, v1.2; v1.3
-  añade solo componentes del depósito MOD-002 sin cambio de tokens, pendiente de
-  Puerta 3b de MOD-002)
+- **Aprobado por:** dcs · **Fecha:** 2026-12-17 (Puerta 3b, MOD-001, v1.2) ·
+  2026-12-18 (Puerta 3b, MOD-002, v1.3; añade solo componentes del depósito
+  MOD-002 sin cambio de tokens)
 - **Dirección:** Split editorial (elegida por el propietario para MOD-001 · P-01)
 - **Prototipos:** `docs/design/prototypes/` (misma versión)
 - **Origen de tokens:** `design/registro/01-split-editorial.html` (material fuente del propietario, fuera de la ruta de prototipos)
@@ -176,7 +176,7 @@ indicadores de interfaz ≥3:1. El error y el éxito no se comunican solo por co
 | 1.0 | 2026-12-17 | Versión inicial derivada de la dirección «Split editorial» (`design/registro/01-split-editorial.html`). Completada y normalizada por el designer según la plantilla; pendiente de aprobación en la Puerta 3b. |
 | 1.1 | 2026-12-17 | Correcciones del propietario tras la revisión F-1 a F-16: se retiran los tokens/componentes no usados (botón de ojo), se documentan los estados de P-01/P-02/C-01 y el botón deshabilitado, y se alinean los prototipos con los nombres de token. |
 | 1.2 | 2026-12-17 | Correcciones del propietario tras la revisión v1.1 (F-9, F-12, F-17, F-18): enlaces del resumen de errores ≥44 px, SVG/data URI con tokens, `title`/`aria-label` traducidos en es/en y retirada del literal de reenvío en C-01. El designer actualiza la descripción del selector y del resumen; sin cambio de tokens. Revisión conforme; aprobada en la Puerta 3b (dcs, 2026-12-17). |
-| 1.3 | 2026-12-18 | Documentación de los componentes usados por el depósito MOD-002 (`login.html` y `root.html`): panel autenticado, panel de estado informativo, indicador de carga, botón secundario/cierre de sesión y página raíz en blanco. Sin cambio de tokens, pares de contraste ni tipografía; no afecta a las pantallas de MOD-001 aprobadas en v1.2. Pendiente de Puerta 3b de MOD-002. |
+| 1.3 | 2026-12-18 | Documentación de los componentes usados por el depósito MOD-002 (`login.html` y `root.html`): panel autenticado, panel de estado informativo, indicador de carga, botón secundario/cierre de sesión y página raíz en blanco. Sin cambio de tokens, pares de contraste ni tipografía; no afecta a las pantallas de MOD-001 aprobadas en v1.2. Revisión conforme; aprobada en la Puerta 3b de MOD-002 (dcs, 2026-12-18). |
 
 Revisión de conformidad del designer (2026-12-17, versión 1.1): se añaden los
 pares de contraste sobre `--captcha-surface` usados por el widget CAPTCHA
@@ -188,5 +188,5 @@ Revisión de conformidad (2026-12-18, depósito MOD-002): **conforme**, sin `F-n
 abiertas. Los prototipos `login.html` y `root.html` usan únicamente los tokens de
 este sistema; no introducen pares de contraste nuevos. La v1.3 solo documenta
 los componentes nuevos en la tabla de componentes, sin alterar tokens ni
-pantallas de MOD-001; la Puerta 3b de MOD-002 queda pendiente de aprobación del
-propietario.
+pantallas de MOD-001. Puerta 3b de MOD-002 aprobada por el propietario (`dcs`,
+2026-12-18).

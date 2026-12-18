@@ -1,9 +1,9 @@
 # Prototipos UX/UI — dcs723
 
-- **Estado:** MOD-001: revisión de conformidad v1.2 **conforme** · aprobado. MOD-002: depósito 2026-12-18 revisado **conforme** por el designer · pendiente de aprobación de la Puerta 3b
-- **Versión:** 1.2 (aprobada para MOD-001); depósito MOD-002 revisado conforme (sistema v1.3, sin cambio de tokens) · Puerta 3b pendiente
+- **Estado:** MOD-001: revisión de conformidad v1.2 **conforme** · aprobado. MOD-002: depósito 2026-12-18 revisado **conforme** por el designer · aprobado en la Puerta 3b
+- **Versión:** 1.2 (aprobada para MOD-001); depósito MOD-002 y sistema v1.3 (sin cambio de tokens) aprobados en la Puerta 3b
 - **Dirección:** Split editorial (elegida por el propietario para MOD-001 · P-01)
-- **Aprobado por:** dcs · **Fecha:** 2026-12-17 (Puerta 3b, MOD-001)
+- **Aprobado por:** dcs · **Fecha:** 2026-12-17 (Puerta 3b, MOD-001) · 2026-12-18 (Puerta 3b, MOD-002 y `system.md` v1.3)
 
 ## Origen
 
@@ -20,8 +20,9 @@ Depósito posterior de MOD-002 (Login): el 2026-12-18 se añadieron
 `docs/design/MOD-002-login.md`. Se mantienen los tokens y pares de `system.md` v1.2
 sin cambios; el designer documentó en v1.3 los componentes nuevos usados por
 estos prototipos (sin cambio de tokens). Revisión de conformidad del 2026-12-18:
-**conforme**, sin `F-n` abiertas; pendiente de la aprobación de la Puerta 3b. El
-depósito no modifica la aprobación v1.2 de MOD-001.
+**conforme**, sin `F-n` abiertas; depósito MOD-002 y `system.md` v1.3 aprobados
+en la Puerta 3b por el propietario (`dcs`, 2026-12-18). El depósito no modifica
+la aprobación v1.2 de MOD-001.
 
 ## Alcance
 
@@ -31,10 +32,10 @@ depósito no modifica la aprobación v1.2 de MOD-001.
 | `confirm-email.html` | P-02 Confirmación de correo (`/confirm-email?token=<token>`) con todos sus estados y es/en | MOD-001 / SPEC-001 | Revisado v1.2: conforme; F-17 corregida |
 | `confirm-email.html` (estado éxito / ya utilizado / no válido) | P-03 Transición a Login: «Ir a iniciar sesión» → `/login` | MOD-001 / SPEC-001 | Representado en P-02 (F-3 corregida) |
 | `confirmation-email.html` | C-01 Correo de confirmación (plantilla saliente es/en) | MOD-001 / SPEC-001 | Revisado v1.2: conforme; F-18 corregida |
-| `login.html` | P-01 Inicio de sesión (`/login`), P-01b estado autenticado, P-02 cierre de sesión en P-01b y P-03 enlace a `/forgot-password`; estados y es/en | MOD-002 / SPEC-002 | Revisado 2026-12-18: conforme; sin `F-n` abiertas; Puerta 3b pendiente |
-| `root.html` | P-04 Página raíz autenticada (`/`) y P-02 cierre de sesión (inicial, carga y error; el éxito navega a `login.html#logged-out`) | MOD-002 / SPEC-002 | Revisado 2026-12-18: conforme; sin `F-n` abiertas; Puerta 3b pendiente |
+| `login.html` | P-01 Inicio de sesión (`/login`), P-01b estado autenticado, P-02 cierre de sesión en P-01b y P-03 enlace a `/forgot-password`; estados y es/en | MOD-002 / SPEC-002 | Revisado 2026-12-18: conforme; sin `F-n` abiertas; aprobado en la Puerta 3b (dcs, 2026-12-18) |
+| `root.html` | P-04 Página raíz autenticada (`/`) y P-02 cierre de sesión (inicial, carga y error; el éxito navega a `login.html#logged-out`) | MOD-002 / SPEC-002 | Revisado 2026-12-18: conforme; sin `F-n` abiertas; aprobado en la Puerta 3b (dcs, 2026-12-18) |
 | `system.html` | Vista previa del sistema visual | Transversal / MOD-001 | Vista previa opcional, no normativa; no auditada como fuente de verdad |
-| `system.md` | Sistema visual normativo (tokens, tipografía, componentes, contraste) | Transversal / MOD-001 y MOD-002 | Normativo v1.3; v1.2 aprobada en la Puerta 3b (dcs, 2026-12-17); v1.3 añade componentes del depósito MOD-002 sin cambio de tokens, pendiente de Puerta 3b |
+| `system.md` | Sistema visual normativo (tokens, tipografía, componentes, contraste) | Transversal / MOD-001 y MOD-002 | Normativo v1.3; v1.2 aprobada en la Puerta 3b (dcs, 2026-12-17); v1.3 añade componentes del depósito MOD-002 sin cambio de tokens, aprobada en la Puerta 3b (dcs, 2026-12-18) |
 | Fuera de alcance | Administración, importación desde brókeres, reenvío de correo | — | Excluidos por SPEC-001 (CA-14, CA-18, CA-20) |
 
 En `registration.html` y `confirm-email.html`, la barra superior es cromo de
@@ -164,8 +165,8 @@ y el botón deshabilitado (7.13:1).
 ### Revisión de conformidad del depósito MOD-002 (2026-12-18)
 
 **Resultado: conforme.** No hay observaciones `F-n` abiertas ni desviaciones
-declaradas. La Puerta 3b de MOD-002 queda pendiente de la aprobación del
-propietario; no se registra aprobador ni fecha de Puerta 3b en esta revisión.
+declaradas. **Puerta 3b aprobada por dcs el 2026-12-18** (depósito MOD-002 y
+`system.md` v1.3).
 
 - **Cobertura:** `login.html` representa P-01 (bootstrap, inicial, CAPTCHA
   superado/audio/no carga/expirado/no disponible, carga, envío vacío, error
