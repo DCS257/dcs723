@@ -244,7 +244,7 @@ test("P-01 → P-04 → P-02 → P-01: login exitoso, raíz autenticada y logout
   await expect(page).toHaveURL(/\/login$/);
   const infoStatus = page.locator("#info-status");
   await expect(infoStatus).toBeVisible();
-  await expect(infoStatus).toHaveText(
+  await expect(infoStatus).toContainText(
     "Sesión cerrada. Puedes iniciar sesión de nuevo.",
   );
   await expect(
@@ -441,6 +441,68 @@ test("P-03: /forgot-password es una ruta reservada vacía sin recuperación ni r
   await expect(page.locator("form")).toHaveCount(0);
   expect(await page.getByText(/recuperar|forgot|reset/i).count()).toBe(0);
   expect(apiCalls).toEqual([]);
+});
+
+test("F-3: P-04: Cerrar sesión es clicable a escritorio y 320 px sin scroll horizontal", async ({
+  page,
+}) => {
+  const mock = await installAuthMock(page, { initialAuthenticated: true });
+  const viewports = [
+    { label: "escritorio", width: 1280, height: 800 },
+    { label: "320 px", width: 320, height: 800 },
+  ];
+
+  for (const viewport of viewports) {
+    mock.state.authenticated = true;
+    mock.state.csrfToken = `csrf-${viewport.label}`;
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await page.goto("/");
+
+    const logoutButton = page.locator("#logout-button");
+    await expect(logoutButton).toBeVisible();
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      bodyScrollWidth: document.body.scrollWidth,
+    }));
+    expect(overflow.scrollWidth, viewport.label).toBeLessThanOrEqual(
+      overflow.clientWidth + 1,
+    );
+    expect(overflow.bodyScrollWidth, viewport.label).toBeLessThanOrEqual(
+      overflow.clientWidth + 1,
+    );
+
+    const pointerTarget = await logoutButton.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const target = document.elementFromPoint(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
+      return {
+        rect: {
+          top: Math.round(rect.top),
+          right: Math.round(rect.right),
+          bottom: Math.round(rect.bottom),
+          left: Math.round(rect.left),
+        },
+        targetTag: target?.tagName ?? null,
+        targetId: target?.id ?? null,
+        targetText: target?.textContent?.trim() ?? null,
+      };
+    });
+    expect(
+      pointerTarget.targetId,
+      `${viewport.label}: el centro de Cerrar sesión está cubierto: ${JSON.stringify(pointerTarget)}`,
+    ).toBe("logout-button");
+
+    await logoutButton.click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.locator("#info-status")).toBeVisible();
+  }
+  expect(mock.calls.logout).toBe(2);
 });
 
 test("P-01/P-04: conformidad visual medible a 320 px y escritorio con capturas", async ({

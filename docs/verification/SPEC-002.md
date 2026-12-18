@@ -431,3 +431,157 @@ mueven historias a `Done`.
 Dado el veredicto `NO CONFORME`, no se movió ninguna historia a `Done`. Las
 historias `US-001`–`US-007` permanecen en **`In progress`**; no se movió ninguna
 tarea.
+
+## Re-verificación 2026-12-18 — Corrección de Fase 5 (`b513c80`)
+
+- **Veredicto:** **NO CONFORME** (F-1, F-2 y F-3 cerrados; los 19 `CA` quedan
+  `CONFORME`; queda sin verificar el presupuesto formal de **Lighthouse móvil
+  LCP/CLS/INP** del plan y la arquitectura, sin decisión del propietario que lo
+  retire y sin herramienta Lighthouse en este rol).
+- **Rama:** `feat/MOD-002-fase6-verificacion` (con el merge de las correcciones
+  de Fase 5 `b513c80`).
+- **Alcance:** MOD-002 · SPEC-002. Ediciones OWASP vigentes consultadas el
+  **2026-12-18**: OWASP Top 10:2025 y OWASP API Security Top 10:2023.
+
+### Estado de F-1, F-2 y F-3
+
+- **F-1 · CERRADO.** Continúa el build correcto de `@dcs723/contracts`
+  (`tsc -p tsconfig.build.json`), de `api` y de `web` (`tsc && vite build`, 49
+  módulos) dentro de `pnpm e2e`; imágenes Docker construidas y stack arrancado.
+- **F-2 · CERRADO.** `/forgot-password` sigue siendo `<main
+  className="route-reserved" />`; pasan `App.test.tsx` (7/7) y el E2E
+  `P-03: /forgot-password es una ruta reservada vacía sin recuperación ni
+  registro`.
+- **F-3 · CERRADO con evidencia.** `apps/web/src/styles/app.css` reserva
+  espacio vertical para el selector global de idioma:
+  `.root-stage { padding: 76px 24px 24px; }` en escritorio y
+  `@media (max-width: 420px) { .root-stage { padding: 68px 16px 16px; } }`.
+  En Chromium:
+  - El escenario existente `P-01 → P-04 → P-02 → P-01: login exitoso, raíz
+    autenticada y logout con aviso` pasa con **clic real** en «Cerrar sesión»:
+    `document.elementFromPoint` en el centro devuelve `logout-button`, navega a
+    `/login` y muestra `info-status` «Sesión cerrada. Puedes iniciar sesión de
+    nuevo.».
+  - Nuevo escenario `F-3: P-04: Cerrar sesión es clicable a escritorio y
+    320 px sin scroll horizontal` pasa en **1280×800** y **320×800**:
+    `elementFromPoint(centro) = logout-button`, clic real, logout y aviso; sin
+    scroll horizontal (`scrollWidth <= clientWidth`).
+  - Nota de prueba: se ajustó en `login.spec.ts` la aserción del aviso de
+    `toHaveText` a `toContainText` para ignorar el icono decorativo `aria-hidden`
+    «i» del marcado; no cambia el comportamiento ni el criterio.
+
+### Comandos ejecutados
+
+- `pnpm test` → **exit 0**. `packages/contracts`: 30/30; `apps/api`: 280/280;
+  `apps/web`: 154/154. Total **464 pruebas en verde**, sin regresiones.
+- `pnpm test:coverage` → **exit 0**. Umbrales sin rebajar:
+  - API: **96,09 %** líneas/statements · **85,96 %** ramas · **93,41 %**
+    funciones.
+  - Web: **93,99 %** líneas/statements · **89,29 %** ramas · **92,38 %**
+    funciones.
+  - PostgreSQL 16 real: cuatro migraciones aplicadas, revertidas y re-aplicadas
+    3 veces; sin regresiones.
+- `pnpm e2e` → **exit 0**. **20/20 pruebas en verde** (incluye los 19 escenarios
+  previos y el nuevo escenario de F-3). Stack Docker completo construido y
+  arrancado; health/CSP, registro, confirmación, login (todos los estados),
+  i18n, P-01b/P-04, `/forgot-password`, F-3 y conformidad visual pasan.
+  Capturas vigentes: `docs/verification/evidence/mod-002-login-320.png` y
+  `mod-002-login-desktop.png`.
+- `pnpm lint` / `pnpm typecheck` → no ejecutables por la política de permisos
+  del rol (`Permission denied: shell`); los pasos `tsc -p tsconfig.build.json`
+  de `contracts`, `api` y `web` terminan `DONE` en `pnpm e2e`.
+
+### Matriz de cobertura actualizada
+
+| CA | Resultado | Evidencia principal |
+|---|---|---|
+| CA-1 | CONFORME | `auth-flow.test.ts::CA-1 y CA-10`; E2E `P-01 → P-04` (sesión y raíz autenticada) |
+| CA-2 | CONFORME | `auth-flow.test.ts::CA-2, CA-3, CA-4 y CA-19`; E2E 401 |
+| CA-3 | CONFORME | `auth-flow.test.ts`; E2E 401 |
+| CA-4 | CONFORME | `auth-flow.test.ts`; `login-user.test.ts`; E2E 401 |
+| CA-5 | CONFORME | `auth-flow.test.ts::CA-5` |
+| CA-6 | CONFORME | `auth-flow.test.ts::CA-6` (stub `siteverify`); E2E 401/503/red |
+| CA-7 | CONFORME | `auth-flow.test.ts::CA-7`; E2E 429 |
+| CA-8 | CONFORME | `auth-flow.test.ts::CA-8`; E2E sin «recordarme»/caducidad y P-01b |
+| CA-9 | **CONFORME** (F-3 cerrado) | `auth-flow.test.ts::CA-9`; E2E logout real en P-04 a escritorio y 320 px, sin intercepción ni scroll horizontal; aviso `info-status` |
+| CA-10 | CONFORME | `auth-flow.test.ts::CA-1 y CA-10` |
+| CA-11 | CONFORME | `auth-flow.test.ts::CA-11` y `CA-18`; E2E 403 con reintento |
+| CA-12 | CONFORME | `auth-flow.test.ts::CA-12` |
+| CA-13 | CONFORME | E2E `P-03` ruta reservada vacía; `App.test.tsx` P-03; F-2 cerrado |
+| CA-14 | CONFORME | `LoginPage.test.tsx`, `App.test.tsx`, `LoginConformance.test.tsx`; E2E `?lang=en` y cambio a español |
+| CA-15 | CONFORME | `auth-flow.test.ts::CA-15`; `scrypt-password-hasher.test.ts` |
+| CA-16 | CONFORME | `auth-flow.test.ts::CA-16`; `security.test.ts` |
+| CA-17 | CONFORME | Este informe, OWASP consulta 2026-12-18; sin hallazgos de seguridad abiertos |
+| CA-18 | CONFORME | `auth-flow.test.ts::CA-18`; E2E P-01b/P-04 (redirección sin sesión a `/login`) |
+| CA-19 | CONFORME | `auth-flow.test.ts`; `login-user.test.ts`; E2E 401 |
+
+**Criterios sin cobertura:** ninguno. **CA-9** pasa de `NO CONFORME` a
+`CONFORME` al quedar cerrado F-3.
+
+### Conformidad visual y rendimiento
+
+- **Conformidad visual (Chromium, E2E en verde):** 320 px sin scroll
+  horizontal; objetivos táctiles ≥44×44 px en `#email`, `#password`,
+  `#toggle-password`, `#submit-btn`, `.captcha-audio`, `#login-forgot-link` y
+  `.language-button`; foco visible en `#submit-btn` (`outline-style: solid`,
+  ancho ≥2 px); contraste ≥4,5:1 en título, botón y alerta; tokens
+  `--primary=#3b2e8c`, `--ink=#221c35`, `--focus=#0b5fff`. Capturas:
+  `docs/verification/evidence/mod-002-login-320.png` y
+  `docs/verification/evidence/mod-002-login-desktop.png`. `Conformance.test.tsx`
+  y `LoginConformance.test.tsx` (axe-core P-01/P-01b/P-04, es/en) en verde.
+- **Chunk gzip (build de `web` en `pnpm e2e`):** entrada `index-*.js`
+  **50,77 KB gzip**, `LoginPage` **2,26 KB gzip**, `RootPage` **0,58 KB gzip**,
+  CSS **2,75 KB gzip** (≤150 KB gzip).
+- **Backend (última ejecución de `pnpm test:coverage`, PostgreSQL real):**
+  login interno p95 **375,79 ms** / p99 **375,79 ms** (≤800 / ≤1500);
+  login extremo con CAPTCHA simulado 100 ms p95 **441,97 ms** (≤2500);
+  session p95 **7,51 ms** (≤100); logout p95 **7,91 ms** (≤100); rate limit
+  check p95 **2,09 ms** / recordFailure p95 **6,80 ms** (≤50); búsqueda usuario
+  p95 **1,66 ms** / sesión por hash p95 **1,26 ms** (≤20); **5** consultas por
+  login (≤7, sin N+1); scrypt mediana **301,52 ms** (muestras 296,9–304,7 ms;
+  P-1 aceptada en entorno local).
+- **Interacción de formulario ≤100 ms:** `LoginConformance` midió **9,14 ms**
+  en `pnpm test`; 44,80 ms en `test:coverage` la validación del registro.
+- **Lighthouse móvil LCP ≤2,5 s, CLS ≤0,1, INP ≤200 ms: NO VERIFICADO.** No hay
+  herramienta/entorno Lighthouse en este rol y el `docs/plan/SPEC-002.md` §
+  Presupuestos de rendimiento y `docs/architecture/MOD-002-login.md` §9 lo
+  mantienen para MOD-002 «salvo decisión del propietario»; no existe esa
+  decisión en el repositorio. No se rebaja el umbral ni se sustituye el método.
+
+### Desviaciones declaradas
+
+| Id | Norma | Estado en esta re-verificación |
+|---|---|---|
+| D-1 | OWASP Top 10:2025 A07 Authentication Failures (sin MFA) | Vigente; aceptada por dcs (2026-12-18) |
+| D-2 | OWASP Top 10:2025 A09 (sin alertas en tiempo real) | Vigente; aceptada por dcs (2026-12-18) |
+| D-3 | §3.1 Gestión de sesiones y OWASP Top 10:2025 A07 (sesión sin caducidad) | Vigente; aceptada por dcs (2026-12-18) |
+| F-1 | Compilación de `@dcs723/contracts` | **Cerrado** |
+| F-2 | `/forgot-password` con fallback a Registro | **Cerrado** |
+| F-3 | P-04: selector de idioma superpuesto a «Cerrar sesión» | **Cerrado** (E2E escritorio y 320 px) |
+| P-3 | Plan/arquitectura §9: presupuesto Lighthouse móvil LCP/CLS/INP | **Pendiente / evidencia insuficiente** (sin herramienta en el rol; requiere medición en entorno con Lighthouse o decisión del propietario que lo retire) |
+
+### Conclusión
+
+F-1, F-2 y F-3 quedan cerrados con evidencia reproducible: el build de
+contratos/API/web y las imágenes Docker pasan; `/forgot-password` es una ruta
+reservada vacía; y en P-04 el botón «Cerrar sesión» es clicable con puntero a
+escritorio y 320 px, sin scroll horizontal, con logout real y aviso visible.
+Las **464 pruebas** y la cobertura superan los umbrales sin rebajarlos, `pnpm
+e2e` pasa **20/20**, la conformidad visual de Login y el chunk gzip están
+verificados, y los `CA-1`–`CA-19` quedan todos **`CONFORME`**. No se ha
+detectado ningún defecto funcional, de seguridad, de accesibilidad ni de
+regate.
+
+No obstante, el veredicto es **NO CONFORME** porque el plan y la arquitectura
+de MOD-002 mantienen el presupuesto **Lighthouse móvil (LCP/CLS/INP)** «salvo
+decisión del propietario», no existe esa decisión y este rol no dispone de
+Lighthouse ni de entorno de laboratorio móvil controlado; no se declara
+`CONFORME` con un presupuesto de Fase 6 sin verificar. Resolverlo requiere la
+medición Lighthouse en el entorno adecuado o la decisión del propietario que
+lo retire, como se hizo con P-2 en MOD-001.
+
+### Tablero (R-7/R-9)
+
+Dado el veredicto `NO CONFORME`, no se movió ninguna historia a `Done`. Las
+historias `US-001`–`US-007` permanecen en **`In progress`**; no se movió ninguna
+tarea.
