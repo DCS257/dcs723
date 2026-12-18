@@ -200,49 +200,49 @@
     "id": 32,
     "ref": 30,
     "subject": "Como usuario con cuenta activa, quiero iniciar sesión con mi correo electrónico y contraseña para acceder a la plataforma",
-    "updatedAt": "2026-12-18T10:45:05.482Z"
+    "updatedAt": "2026-12-18T10:51:52.354Z"
   },
   "SPEC-002/US-002": {
     "type": "story",
     "id": 33,
     "ref": 31,
     "subject": "Como usuario, quiero que el acceso exija superar un CAPTCHA para que los intentos no puedan automatizarse",
-    "updatedAt": "2026-12-18T10:45:10.383Z"
+    "updatedAt": "2026-12-18T10:51:57.175Z"
   },
   "SPEC-002/US-003": {
     "type": "story",
     "id": 34,
     "ref": 32,
     "subject": "Como usuario, quiero ver un mensaje claro que no revele si una cuenta existe cuando mis credenciales o el CAPTCHA no son válidos, para corregir mi acceso",
-    "updatedAt": "2026-12-18T10:45:15.912Z"
+    "updatedAt": "2026-12-18T10:52:01.839Z"
   },
   "SPEC-002/US-004": {
     "type": "story",
     "id": 35,
     "ref": 33,
     "subject": "Como usuario, quiero que la plataforma limite los intentos de acceso para que nadie pueda probar contraseñas de forma masiva",
-    "updatedAt": "2026-12-18T10:45:21.224Z"
+    "updatedAt": "2026-12-18T10:52:06.283Z"
   },
   "SPEC-002/US-005": {
     "type": "story",
     "id": 36,
     "ref": 34,
     "subject": "Como usuario, quiero llegar desde la página de Login a la recuperación de mi contraseña cuando no la recuerdo",
-    "updatedAt": "2026-12-18T10:45:26.495Z"
+    "updatedAt": "2026-12-18T10:52:10.895Z"
   },
   "SPEC-002/US-006": {
     "type": "story",
     "id": 37,
     "ref": 35,
     "subject": "Como usuario, quiero usar el módulo de Login en español o en inglés",
-    "updatedAt": "2026-12-18T10:45:31.662Z"
+    "updatedAt": "2026-12-18T10:52:15.169Z"
   },
   "SPEC-002/US-007": {
     "type": "story",
     "id": 38,
     "ref": 36,
     "subject": "Como usuario autenticado, quiero cerrar mi sesión para que deje de ser válida al terminar",
-    "updatedAt": "2026-12-18T10:45:36.588Z"
+    "updatedAt": "2026-12-18T10:52:20.146Z"
   },
   "SPEC-002/TASK-001": {
     "type": "task",
