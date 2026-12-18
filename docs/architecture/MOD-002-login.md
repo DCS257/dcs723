@@ -23,7 +23,10 @@
 > siempre a la ruta reservada a MOD-003; P-7 registro estructurado de eventos
 > sin alertas (D-2); P-8 regeneración del id de sesión y CSRF; OQ-1 dimensiones
 > de rate limit independientes, solo fallos y sin reinicio anticipado; OQ-2
-> cookie persistente.
+> cookie persistente; **P-9** (dcs, 2026-12-18) el presupuesto Lighthouse móvil
+> (LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms) queda fuera del alcance de MOD-002; se
+> mantienen el chunk de ruta ≤ 150 KB gzip y la interacción de formulario ≤ 100
+> ms (detalle en §9).
 
 ## 1. Alcance y principios
 
@@ -418,8 +421,18 @@ Google se contabilizan aparte. Objetivo a verificar en Fase 6.
 | Verificación scrypt (ADR 0006) | Presupuesto de referencia: ≤ 250 ms por hash en entorno de referencia; se aplica la desviación aceptada P-1 de MOD-001 (dcs, 2026-12-17): en el entorno local se acepta la medición observada (~346–424 ms/hash) y el hash ficticio usa los mismos parámetros | Benchmark unitario |
 | Timeout de verificación de CAPTCHA | ≤ 5 s (fail-closed) | Prueba de adaptador con retardo simulado |
 | Consultas por login | ≤ 7 consultas (rate check 2 + sesión CSRF 1 + usuario 1 + fallo/registro 1 + borrar anónima 1 + crear autenticada 1); sin N+1 | Conteo en prueba de repositorio |
-| Frontend (cuando exista interfaz, tras 3b) | chunk de la ruta ≤ 150 KB gzip; LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil (no se retiran en MOD-002 salvo decisión del propietario) | Análisis de build y Lighthouse |
+| Frontend (cuando exista interfaz, tras 3b) | chunk de la ruta ≤ 150 KB gzip | Análisis de build |
 | Interacción de formulario (validación/uso) | feedback ≤ 100 ms tras el evento | Prueba de UI/medición |
+| Frontend — Lighthouse móvil (LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms) | **Fuera del alcance de MOD-002 por decisión P-9 (dcs, 2026-12-18):** no se exige ni se mide en Fase 6 | — |
+
+Decisión del propietario **P-9** (dcs, 2026-12-18): se retira el presupuesto
+Lighthouse móvil (LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms) del alcance de MOD-002 y
+no se tendrá en cuenta. Motivo: no hay herramienta Lighthouse ni entorno móvil
+controlado en la Fase 6. Riesgo residual: el rendimiento percibido de carga
+(LCP/CLS/INP) no queda medido en MOD-002; los presupuestos vigentes de
+rendimiento frontend son el tamaño del chunk de ruta (≤ 150 KB gzip) y la
+respuesta de interacción de formulario (≤ 100 ms). No modifica requisitos ni
+criterios `CA` de `SPEC-002`.
 
 ## 10. Presupuestos de accesibilidad
 

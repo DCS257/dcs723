@@ -74,9 +74,9 @@ que esa fase comprobará. Las pruebas unitarias de implementación son del
 | TASK-023 | P-04 página raíz autenticada provisional `/`: comprobación inicial con `GET /api/v1/auth/session`, página deliberadamente en blanco sin encabezado, navegación, textos de producto ni contenido privado; sin sesión o error de comprobación redirige a `/login`; con `authenticated: true` muestra y enfoca el único botón «Cerrar sesión» (P-02) con sus estados y errores | TASK-017, TASK-018, TASK-019, TASK-022 | SPEC-002 · REQ-012, REQ-019 · CA-1, CA-9, CA-11, CA-14, CA-18 · US-001, US-007 | Tests unitarios: sin sesión o error de `GET /auth/session` navega a `/login`; con sesión válida solo existe el botón `logout-button` visible y enfocado, sin otros textos, enlaces ni controles (salvo control global de idioma si lo aporta el contenedor); carga/error/éxito de logout según P-02; no se añade contenido de módulos privados |
 | TASK-024 | P-01b estado autenticado en `/login`: cuando el bootstrap devuelve `authenticated: true` muestra el panel `login-authenticated-title` / `login-authenticated-body` con «Continuar a la plataforma» → `/`, control «Cerrar sesión» (P-02) y enlace a `/forgot-password`, sin formulario; estado `login-logged-out` en `role="status"` tras logout; foco en el encabezado | TASK-017, TASK-018, TASK-019, TASK-022 | SPEC-002 · REQ-008, REQ-010, REQ-019 · CA-1, CA-8, CA-9, CA-11, CA-13, CA-14, CA-18 · US-001, US-005, US-006, US-007 | Tests unitarios: `authenticated: false` muestra P-01; `authenticated: true` muestra solo P-01b con destino `/`, logout (carga/error/éxito) y enlace de recuperación; foco en encabezado y anuncio `role="status"`; `login-logged-out` visible y enfocado tras logout; en es/en con `lang` correcto |
 | TASK-025 | P-03 enlace a recuperación: `login-forgot-link` → `/forgot-password` visible siempre en P-01 (todos los estados) y en P-01b, localizado es/en, operable por teclado y con objetivo ≥ 44×44 px; MOD-002 no implementa lógica ni pantalla de recuperación | TASK-019, TASK-021, TASK-024 | SPEC-002 · REQ-010 · CA-13, CA-14 · US-005, US-006 | Tests unitarios recorren todos los estados de P-01 y P-01b y verifican que el enlace está presente, apunta a `/forgot-password` (constante compartida), tiene texto es/en y es accesible por teclado; la app no registra lógica ni pantalla de recuperación en `/forgot-password` |
-| TASK-026 | Pruebas unitarias de UI del módulo bajo `tests/` en ruta espejo y medición del presupuesto frontend: estados, errores, textos es/en, atributos de accesibilidad, servicio de API, CAPTCHA simulado, P-01/P-01b/P-02/P-03/P-04; informe del chunk de ruta | TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024, TASK-025 | SPEC-002 · REQ-001–REQ-011, REQ-014, REQ-015, REQ-019, REQ-021 · CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-7, CA-8, CA-9, CA-11, CA-13, CA-14, CA-18, CA-19 · US-001–US-007 | La suite unitaria de UI vive bajo `tests/` en ruta espejo, pasa en `pnpm test` y cubre servicios, componentes, i18n y estados accesibles de P-01, P-01b, P-02, P-03 y P-04; el build reporta el chunk de la ruta ≤ 150 KB gzip; no incluye pruebas de integración, contrato, E2E ni conformidad visual (axe/Lighthouse), que son del `test-engineer` en la Fase 6 |
+| TASK-026 | Pruebas unitarias de UI del módulo bajo `tests/` en ruta espejo y medición del presupuesto frontend: estados, errores, textos es/en, atributos de accesibilidad, servicio de API, CAPTCHA simulado, P-01/P-01b/P-02/P-03/P-04; informe del chunk de ruta | TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024, TASK-025 | SPEC-002 · REQ-001–REQ-011, REQ-014, REQ-015, REQ-019, REQ-021 · CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-7, CA-8, CA-9, CA-11, CA-13, CA-14, CA-18, CA-19 · US-001–US-007 | La suite unitaria de UI vive bajo `tests/` en ruta espejo, pasa en `pnpm test` y cubre servicios, componentes, i18n y estados accesibles de P-01, P-01b, P-02, P-03 y P-04; el build reporta el chunk de la ruta ≤ 150 KB gzip; no incluye pruebas de integración, contrato, E2E ni conformidad visual (axe-core), que son del `test-engineer` en la Fase 6; Lighthouse móvil queda fuera del alcance de MOD-002 por decisión P-9 (dcs, 2026-12-18) y no forma parte de esta tarea ni de la verificación |
 
-### Trazabilidad de decisiones del propietario (P-1 a P-8, OQ-1, OQ-2)
+### Trazabilidad de decisiones del propietario (P-1 a P-9, OQ-1, OQ-2)
 
 | Decisión | Contrato (`packages/contracts/openapi.yaml`) | Arquitectura | ADR | TASK |
 |---|---|---|---|---|
@@ -89,6 +89,15 @@ que esa fase comprobará. Las pruebas unitarias de implementación son del
 | P-7 / D-2 registro estructurado sin alertas | Sin endpoint; eventos en observabilidad | §12 | 0017 | TASK-006, TASK-007, TASK-014 |
 | P-8 regeneración de id y CSRF en login y operaciones con cambio de estado | `securitySchemes` `sessionCookie` + `csrfToken`; `403 CSRF_INVALID`; nuevo `csrfToken` en `LoginResponse` | §4.2, §4.4, §5, §8 | 0013, 0016 | TASK-004, TASK-005, TASK-006, TASK-007, TASK-011, TASK-012, TASK-018, TASK-019, TASK-021, TASK-022, TASK-024, TASK-026 |
 | OQ-2 cookie persistente | `Set-Cookie` `Max-Age=34560000; Expires=<400 días>` | §2.3, §5, §8 | 0013 | TASK-004, TASK-005, TASK-011, TASK-017, TASK-026 |
+| P-9 Lighthouse móvil fuera del alcance de MOD-002 | Sin cambio de contrato; presupuestos frontend vigentes: chunk de ruta ≤ 150 KB gzip e interacción de formulario ≤ 100 ms | §9 (`docs/architecture/MOD-002-login.md`) | — | TASK-026 (sin Lighthouse); Fase 6 no lo exige |
+
+**P-9 — decisión del propietario (dcs, 2026-12-18):** se retira el presupuesto
+Lighthouse móvil (LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms) del alcance de MOD-002 y
+no se tendrá en cuenta. **Motivo:** no hay herramienta Lighthouse ni entorno
+móvil controlado en la Fase 6. **Riesgo residual:** el rendimiento percibido de
+carga (LCP/CLS/INP) no queda medido en MOD-002; se mantienen el chunk de ruta
+≤ 150 KB gzip, la interacción de formulario ≤ 100 ms, la accesibilidad y la
+conformidad visual. No modifica requisitos ni criterios `CA` de `SPEC-002`.
 
 ### Cobertura de criterios `CA` por tarea
 
@@ -146,13 +155,23 @@ Los tiempos de Google reCAPTCHA se miden aparte de su timeout configurado.
 | Verificación scrypt (ADR 0006) | Presupuesto de referencia ≤ 250 ms/hash en entorno de referencia. **Desviación aceptada P-1 de MOD-001 (dcs, 2026-12-17):** en el entorno local se acepta la medición observada (~346–424 ms/hash); el hash ficticio usa los mismos parámetros |
 | Timeout de verificación de CAPTCHA | ≤ 5 s; fail-closed |
 | Consultas por login | ≤ 7, sin N+1 |
-| Frontend (`TASK-017` a `TASK-026`) | chunk de la ruta ≤ 150 KB gzip; LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil; interacción de formulario ≤ 100 ms |
+| Frontend (`TASK-017` a `TASK-026`) | chunk de la ruta ≤ 150 KB gzip; interacción de formulario ≤ 100 ms |
+| Frontend — Lighthouse móvil (LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms) | **Fuera del alcance de MOD-002 por decisión P-9 (dcs, 2026-12-18):** no se exige ni se mide en Fase 6 |
+
+Decisión del propietario **P-9** (dcs, 2026-12-18): se retira el presupuesto
+Lighthouse móvil (LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms) del alcance de MOD-002 y
+no se tendrá en cuenta. Motivo: no hay herramienta Lighthouse ni entorno móvil
+controlado en la Fase 6. Riesgo residual: el rendimiento percibido de carga
+(LCP/CLS/INP) no queda medido en MOD-002; se mantienen el chunk de ruta
+≤ 150 KB gzip, la interacción de formulario ≤ 100 ms, la accesibilidad y la
+conformidad visual.
 
 ## Presupuestos de accesibilidad
 
 Objetivo WCAG 2.1 AA (constitución §13). La revisión de conformidad de la
 Puerta 3b fue **conforme** (2026-12-18); la conformidad visual/accesibilidad se
-verifica en Fase 6.
+verifica en Fase 6. El presupuesto Lighthouse móvil (LCP/CLS/INP) queda fuera
+del alcance de MOD-002 por decisión P-9 (dcs, 2026-12-18).
 
 | Criterio | Presupuesto verificable |
 |---|---|
@@ -196,8 +215,9 @@ privados.
 | Pruebas unitarias de UI bajo `tests/` | TASK-018, TASK-020, TASK-021, TASK-022, TASK-023, TASK-024, TASK-025, TASK-026 |
 
 Las pruebas de integración, contrato, E2E y la verificación de conformidad
-visual/accesibilidad (axe-core, contraste, Lighthouse) son del `test-engineer`
-en la Fase 6, no de las `TASK` de interfaz.
+visual/accesibilidad (axe-core, contraste) son del `test-engineer` en la Fase 6,
+no de las `TASK` de interfaz. Lighthouse móvil (LCP/CLS/INP) queda fuera del
+alcance de MOD-002 por decisión P-9 (dcs, 2026-12-18) y no se exige en Fase 6.
 
 ## Prerrequisitos
 
