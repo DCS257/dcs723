@@ -194,5 +194,236 @@
     "ref": 28,
     "subject": "C-01 Plantilla de correo de confirmación es/en",
     "updatedAt": "2026-12-17T17:18:19.543Z"
+  },
+  "SPEC-002/US-001": {
+    "type": "story",
+    "id": 32,
+    "ref": 30,
+    "subject": "Como usuario con cuenta activa, quiero iniciar sesión con mi correo electrónico y contraseña para acceder a la plataforma",
+    "updatedAt": "2026-12-18T09:42:41.267Z"
+  },
+  "SPEC-002/US-002": {
+    "type": "story",
+    "id": 33,
+    "ref": 31,
+    "subject": "Como usuario, quiero que el acceso exija superar un CAPTCHA para que los intentos no puedan automatizarse",
+    "updatedAt": "2026-12-18T09:42:45.629Z"
+  },
+  "SPEC-002/US-003": {
+    "type": "story",
+    "id": 34,
+    "ref": 32,
+    "subject": "Como usuario, quiero ver un mensaje claro que no revele si una cuenta existe cuando mis credenciales o el CAPTCHA no son válidos, para corregir mi acceso",
+    "updatedAt": "2026-12-18T09:42:49.905Z"
+  },
+  "SPEC-002/US-004": {
+    "type": "story",
+    "id": 35,
+    "ref": 33,
+    "subject": "Como usuario, quiero que la plataforma limite los intentos de acceso para que nadie pueda probar contraseñas de forma masiva",
+    "updatedAt": "2026-12-18T09:42:53.944Z"
+  },
+  "SPEC-002/US-005": {
+    "type": "story",
+    "id": 36,
+    "ref": 34,
+    "subject": "Como usuario, quiero llegar desde la página de Login a la recuperación de mi contraseña cuando no la recuerdo",
+    "updatedAt": "2026-12-18T09:42:57.817Z"
+  },
+  "SPEC-002/US-006": {
+    "type": "story",
+    "id": 37,
+    "ref": 35,
+    "subject": "Como usuario, quiero usar el módulo de Login en español o en inglés",
+    "updatedAt": "2026-12-18T09:43:01.595Z"
+  },
+  "SPEC-002/US-007": {
+    "type": "story",
+    "id": 38,
+    "ref": 36,
+    "subject": "Como usuario autenticado, quiero cerrar mi sesión para que deje de ser válida al terminar",
+    "updatedAt": "2026-12-18T09:43:05.768Z"
+  },
+  "SPEC-002/TASK-001": {
+    "type": "task",
+    "id": 69,
+    "ref": 37,
+    "subject": "Constantes del módulo y helpers de token en packages/contracts",
+    "updatedAt": "2026-12-18T09:43:11.746Z"
+  },
+  "SPEC-002/TASK-002": {
+    "type": "task",
+    "id": 70,
+    "ref": 38,
+    "subject": "Migración de la tabla sessions",
+    "updatedAt": "2026-12-18T09:43:16.050Z"
+  },
+  "SPEC-002/TASK-003": {
+    "type": "task",
+    "id": 71,
+    "ref": 39,
+    "subject": "Migración de la tabla login_attempts",
+    "updatedAt": "2026-12-18T09:43:20.404Z"
+  },
+  "SPEC-002/TASK-004": {
+    "type": "task",
+    "id": 72,
+    "ref": 40,
+    "subject": "Dominio: agregado Session, value objects y errores tipados",
+    "updatedAt": "2026-12-18T09:43:25.305Z"
+  },
+  "SPEC-002/TASK-005": {
+    "type": "task",
+    "id": 73,
+    "ref": 41,
+    "subject": "Caso de uso GetOrCreateAuthSession",
+    "updatedAt": "2026-12-18T09:43:30.188Z"
+  },
+  "SPEC-002/TASK-006": {
+    "type": "task",
+    "id": 74,
+    "ref": 42,
+    "subject": "Caso de uso LoginUser con CSRF, rate limit, CAPTCHA y sesión",
+    "updatedAt": "2026-12-18T09:43:34.504Z"
+  },
+  "SPEC-002/TASK-007": {
+    "type": "task",
+    "id": 75,
+    "ref": 43,
+    "subject": "Caso de uso LogoutUser",
+    "updatedAt": "2026-12-18T09:43:38.807Z"
+  },
+  "SPEC-002/TASK-008": {
+    "type": "task",
+    "id": 76,
+    "ref": 44,
+    "subject": "Adaptador PgSessionRepository",
+    "updatedAt": "2026-12-18T09:43:43.304Z"
+  },
+  "SPEC-002/TASK-009": {
+    "type": "task",
+    "id": 77,
+    "ref": 45,
+    "subject": "Puerto y adaptador PgLoginRateLimiter",
+    "updatedAt": "2026-12-18T09:43:47.681Z"
+  },
+  "SPEC-002/TASK-010": {
+    "type": "task",
+    "id": 78,
+    "ref": 46,
+    "subject": "Generadores de tokens y reutilización de hasher y verifier",
+    "updatedAt": "2026-12-18T09:43:52.122Z"
+  },
+  "SPEC-002/TASK-011": {
+    "type": "task",
+    "id": 79,
+    "ref": 47,
+    "subject": "Endpoints HTTP de sesión, login y logout y sincronización OpenAPI",
+    "updatedAt": "2026-12-18T09:43:56.445Z"
+  },
+  "SPEC-002/TASK-012": {
+    "type": "task",
+    "id": 80,
+    "ref": 48,
+    "subject": "Middlewares reutilizables requireSession y requireCsrf",
+    "updatedAt": "2026-12-18T09:44:00.839Z"
+  },
+  "SPEC-002/TASK-013": {
+    "type": "task",
+    "id": 81,
+    "ref": 49,
+    "subject": "Configuración de entorno y composition root",
+    "updatedAt": "2026-12-18T09:44:05.276Z"
+  },
+  "SPEC-002/TASK-014": {
+    "type": "task",
+    "id": 82,
+    "ref": 50,
+    "subject": "Observabilidad de eventos de autenticación",
+    "updatedAt": "2026-12-18T09:44:09.781Z"
+  },
+  "SPEC-002/TASK-015": {
+    "type": "task",
+    "id": 83,
+    "ref": 51,
+    "subject": "Transporte seguro y cabeceras para autenticación",
+    "updatedAt": "2026-12-18T09:44:14.079Z"
+  },
+  "SPEC-002/TASK-016": {
+    "type": "task",
+    "id": 84,
+    "ref": 52,
+    "subject": "Medición de presupuestos de rendimiento de la API",
+    "updatedAt": "2026-12-18T09:44:18.256Z"
+  },
+  "SPEC-002/TASK-017": {
+    "type": "task",
+    "id": 85,
+    "ref": 53,
+    "subject": "Base frontend: tokens, layout, rutas e i18n",
+    "updatedAt": "2026-12-18T09:44:23.127Z"
+  },
+  "SPEC-002/TASK-018": {
+    "type": "task",
+    "id": 86,
+    "ref": 54,
+    "subject": "Servicio de API de autenticación con CSRF y manejo de errores",
+    "updatedAt": "2026-12-18T09:44:26.963Z"
+  },
+  "SPEC-002/TASK-019": {
+    "type": "task",
+    "id": 87,
+    "ref": 55,
+    "subject": "Recursos i18n es/en del módulo",
+    "updatedAt": "2026-12-18T09:44:30.849Z"
+  },
+  "SPEC-002/TASK-020": {
+    "type": "task",
+    "id": 88,
+    "ref": 56,
+    "subject": "Widget reCAPTCHA v2 en cliente con alternativa accesible",
+    "updatedAt": "2026-12-18T09:44:34.967Z"
+  },
+  "SPEC-002/TASK-021": {
+    "type": "task",
+    "id": 89,
+    "ref": 57,
+    "subject": "P-01 Login (/login) con todos sus estados",
+    "updatedAt": "2026-12-18T09:44:39.695Z"
+  },
+  "SPEC-002/TASK-022": {
+    "type": "task",
+    "id": 90,
+    "ref": 58,
+    "subject": "P-02 control de cierre de sesión reutilizable",
+    "updatedAt": "2026-12-18T09:44:44.116Z"
+  },
+  "SPEC-002/TASK-023": {
+    "type": "task",
+    "id": 91,
+    "ref": 59,
+    "subject": "P-04 página raíz autenticada provisional (/)",
+    "updatedAt": "2026-12-18T09:44:48.401Z"
+  },
+  "SPEC-002/TASK-024": {
+    "type": "task",
+    "id": 92,
+    "ref": 60,
+    "subject": "P-01b estado autenticado en /login",
+    "updatedAt": "2026-12-18T09:44:52.956Z"
+  },
+  "SPEC-002/TASK-025": {
+    "type": "task",
+    "id": 93,
+    "ref": 61,
+    "subject": "P-03 enlace a /forgot-password siempre visible",
+    "updatedAt": "2026-12-18T09:44:57.430Z"
+  },
+  "SPEC-002/TASK-026": {
+    "type": "task",
+    "id": 94,
+    "ref": 62,
+    "subject": "Pruebas unitarias de UI y medición del chunk de ruta",
+    "updatedAt": "2026-12-18T09:45:01.962Z"
   }
 }
