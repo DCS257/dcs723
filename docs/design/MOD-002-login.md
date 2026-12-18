@@ -5,8 +5,8 @@
 - **Arquitectura:** `docs/architecture/MOD-002-login.md`
 - **Contrato:** `packages/contracts/openapi.yaml` (0.4.0)
 - **Plan:** `docs/plan/SPEC-002.md`
-- **Estado:** Propuesto — pendiente de Puerta 3a
-- **Aprobado por:** pendiente · **Fecha:** pendiente (Puerta 3a)
+- **Estado:** Aprobado — Puerta 3a
+- **Aprobado por:** dcs · **Fecha:** 2026-12-18
 - **Puerta 3b (UX/UI):** pendiente; los prototipos de Login se revisarán y
   aprobarán tras este documento. Este documento no fija apariencia; referencia
   `docs/design/prototypes/system.md` v1.2 solo como catálogo de componentes y

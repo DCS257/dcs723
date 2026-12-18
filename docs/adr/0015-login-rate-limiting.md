@@ -1,6 +1,6 @@
 # ADR 0015: Rate limiting del login en PostgreSQL
 
-- **Estado:** Propuesto — pendiente de Puerta 3a (2026-12-18)
+- **Estado:** Aceptado — Puerta 3a, 2026-12-18
 - **Fecha:** 2026-12-18
 - **Contexto:** `SPEC-002` (REQ-009, REQ-015; CA-7; OQ-1 resuelta por el
   propietario), `MOD-002`; RT-5; decisiones P-4 (máximo 5 intentos fallidos cada

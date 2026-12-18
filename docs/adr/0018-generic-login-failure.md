@@ -1,6 +1,6 @@
 # ADR 0018: Fallo de login genérico, antienumeración y respuesta HTTP
 
-- **Estado:** Propuesto — pendiente de Puerta 3a (2026-12-18)
+- **Estado:** Aceptado — Puerta 3a, 2026-12-18
 - **Fecha:** 2026-12-18
 - **Contexto:** `SPEC-002` (REQ-003, REQ-004, REQ-006, REQ-007, REQ-014;
   CA-2, CA-3, CA-4, CA-5, CA-6, CA-19), `MOD-002`; decisiones P-1 (mensaje

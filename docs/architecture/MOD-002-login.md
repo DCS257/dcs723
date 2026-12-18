@@ -3,8 +3,8 @@
 - **Módulo:** MOD-002
 - **Especificación:** `SPEC-002` (aprobada, Puerta 2, 2026-12-18)
 - **Fase:** 3a — Arquitectura, contrato y plan
-- **Estado:** Propuesto — pendiente de Puerta 3a
-- **Aprobado por:** pendiente · **Fecha:** pendiente
+- **Estado:** Aprobado — Puerta 3a
+- **Aprobado por:** dcs · **Fecha:** 2026-12-18
 - **ADRs relacionados:** 0013, 0014, 0015, 0016, 0017, 0018; reutiliza
   0002, 0003, 0006, 0007
 

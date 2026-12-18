@@ -1,10 +1,10 @@
 # Plan: SPEC-002
 
-- **Aprobado por:** pendiente · **Fecha:** pendiente (Puerta 3a)
+- **Aprobado por:** dcs · **Fecha:** 2026-12-18 (Puerta 3a)
 - **Ampliación UX/UI:** pendiente · pendiente (Puerta 4, tras la Puerta 3b)
 
-> Estado: **propuesto para la Puerta 3a** (pendiente de aprobación). Las `TASK`
-> de implementación son las `TASK-001` a `TASK-016`. Tras la **Puerta 3b**
+> Estado: **aprobado en la Puerta 3a** (dcs, 2026-12-18). Las `TASK` de
+> implementación son las `TASK-001` a `TASK-016`. Tras la **Puerta 3b**
 > (UX/UI aprobado por el propietario) se añadirán al plan las `TASK` de
 > interfaz que falten; se aprueban y publican con la **Puerta 4**.
 > Especificación: `specs/SPEC-002-login.md` (MOD-002, aprobada Puerta 2 por dcs

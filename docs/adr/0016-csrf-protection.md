@@ -1,6 +1,6 @@
 # ADR 0016: Protección CSRF con token de sincronización ligado a la sesión
 
-- **Estado:** Propuesto — pendiente de Puerta 3a (2026-12-18)
+- **Estado:** Aceptado — Puerta 3a, 2026-12-18
 - **Fecha:** 2026-12-18
 - **Contexto:** `SPEC-002` (REQ-016, REQ-021; CA-1, CA-10, CA-11), `MOD-002`;
   decisión P-8 del propietario (dcs, 2026-12-18): cookie `SameSite` y token CSRF

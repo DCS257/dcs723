@@ -1,6 +1,6 @@
 # ADR 0013: Sesión persistente en servidor sin caducidad y cookie persistente
 
-- **Estado:** Propuesto — pendiente de Puerta 3a (2026-12-18)
+- **Estado:** Aceptado — Puerta 3a, 2026-12-18
 - **Fecha:** 2026-12-18
 - **Contexto:** `SPEC-002` (REQ-008, REQ-016, REQ-019; CA-1, CA-8, CA-9, CA-10;
   OQ-2 resuelta por el propietario), `MOD-002`; RT-6; decisiones P-2 (sesión sin

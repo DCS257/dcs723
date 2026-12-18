@@ -1,6 +1,6 @@
 # ADR 0017: Registro estructurado de eventos de autenticación en los logs
 
-- **Estado:** Propuesto — pendiente de Puerta 3a (2026-12-18)
+- **Estado:** Aceptado — Puerta 3a, 2026-12-18
 - **Fecha:** 2026-12-18
 - **Contexto:** `SPEC-002` (REQ-020; CA-12), `MOD-002`; decisión P-7 del
   propietario (dcs, 2026-12-18): registro estructurado de intentos de
