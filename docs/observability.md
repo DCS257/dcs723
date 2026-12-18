@@ -88,6 +88,31 @@ Reglas:
   justificada y con redacción.
 - `/api/v1/health` se registra en `debug` para no inundar los logs.
 
+### 5.1 Eventos de autenticación (MOD-002)
+
+Decisión ADR 0017 y `SPEC-002` (REQ-020, CA-12). Se emiten con el puerto
+`Logger` existente, sin tabla de auditoría ni alertas en tiempo real (D-2).
+
+| Evento (`message`) | Nivel | Campos adicionales |
+| --- | --- | --- |
+| `auth_login_succeeded` | `info` | `userId`, `ipAddress`, `requestId` |
+| `auth_login_failed` | `warn` | `reason` (`INVALID_CREDENTIALS`, `ACCOUNT_NOT_ACTIVE`, `CAPTCHA_INVALID`, `MISSING_FIELDS`), `ipAddress`, `requestId`, `userId` si la cuenta existe |
+| `auth_rate_limit_exceeded` | `warn` | `dimension` (`ip`, `email`, `both`), `retryAfterSeconds`, `ipAddress`, `requestId` |
+| `auth_logout_succeeded` | `info` | `userId`, `requestId` |
+| `auth_csrf_rejected` | `warn` | `ipAddress`, `requestId`, `userId` si existe sesión |
+
+Reglas específicas:
+
+- Nunca se registran contraseña, hash de contraseña, identificador de sesión,
+  token CSRF, token de CAPTCHA, cookie ni el cuerpo completo de la petición.
+- No se registra la dirección de correo completa: se usa `userId` cuando existe
+  y, si no existe, la IP. El correo literal solo se persiste en
+  `login_attempts` para el rate limit (ADR 0015).
+- `reason` es un código interno acotado y nunca se devuelve al cliente; todos
+  los fallos de autenticación responden el mismo `401 LOGIN_FAILED` (ADR 0018).
+- Las alertas en tiempo real quedan fuera de v1 (D-2 aceptada por dcs,
+  2026-12-18); los eventos quedan disponibles para consulta en Graylog/archivo.
+
 ## 6. Niveles por entorno
 
 | Entorno | Nivel por defecto | Destinos |
@@ -157,7 +182,9 @@ Cubiertas actualmente:
 6. **Política de PII y retención:** revisar `url` y `details` con requisitos
    legales.
 7. **Logs de auditoría:** definir eventos de negocio que deban conservarse
-   separados de los logs técnicos.
+   separados de los logs técnicos. Los eventos de autenticación de MOD-002 ya
+   están definidos como logs estructurados (§5.1, ADR 0017); una tabla de
+   auditoría con retención propia sigue pendiente.
 
 ## 12. Referencias
 

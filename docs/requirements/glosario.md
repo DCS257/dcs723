@@ -1,7 +1,8 @@
 # Glosario del proyecto
 
 > Vocabulario del dominio (R-5). Única fuente. Creado en la Fase 1 de MOD-001 a
-> partir de `docs/inputs/requirements-specification-v0-6.md`.
+> partir de `docs/inputs/requirements-specification-v0-6.md`; ampliado en la
+> Fase 1 de MOD-002 (§2.2).
 
 - **DCSTrader**: herramienta web de registro, seguimiento y análisis de trading.
   No es una plataforma de ejecución de órdenes. (Fuente: §1.)
@@ -30,3 +31,17 @@
 - **Módulo privado**: módulo accesible solo por usuarios logueados con cuenta
   activa: Configuración, Dashboard, Operaciones, Histórico y Estadísticas.
   (Fuente: §1.)
+- **Módulo de Login**: módulo público de autenticación por correo electrónico y
+  contraseña. En la entrada aparece como «módulo de autenticación (login)» y
+  «módulo de Login»; se unifica como «Módulo de Login». (Fuente: §2.2.)
+- **Credenciales**: par formado por la dirección de correo electrónico y la
+  contraseña que el usuario introduce para autenticarse. (Fuente: §2.2.)
+- **Sesión**: estado autenticado del usuario tras un login satisfactorio,
+  generado y gestionado conforme a RT-6; condición para acceder a los módulos
+  privados. En MOD-002 no caduca por tiempo (decisión P-2, dcs, 2026-12-18;
+  D-3 de MOD-002). (Fuente: §1, §2.2, §3.1.)
+- **Usuario activo**: usuario cuya cuenta de usuario está en estado `activo`;
+  único que puede autenticarse en el Módulo de Login. (Fuente: §1, §2.2.)
+- **Cierre de sesión (logout)**: acción del usuario autenticado que invalida la
+  sesión actual en el servidor y limpia la cookie; en v1 no cierra las sesiones
+  en otros dispositivos. (Fuente: decisión P-3 de MOD-002, dcs, 2026-12-18.)

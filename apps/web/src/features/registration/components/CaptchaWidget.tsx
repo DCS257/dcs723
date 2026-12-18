@@ -17,6 +17,8 @@ export interface CaptchaWidgetProps {
   unavailable?: boolean;
   onAvailabilityChange?: (isAvailable: boolean) => void;
   runtime?: RecaptchaRuntime;
+  labelKey?: MessageKey;
+  loadErrorKey?: MessageKey;
 }
 
 type CaptchaStatus =
@@ -37,6 +39,8 @@ export const CaptchaWidget = ({
   unavailable = false,
   onAvailabilityChange,
   runtime,
+  labelKey = "reg-captcha-label",
+  loadErrorKey = "reg-captcha-load-error",
 }: CaptchaWidgetProps) => {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -174,7 +178,7 @@ export const CaptchaWidget = ({
       id="field-captcha"
     >
       <span className="group-label" id="captcha-label">
-        {t("reg-captcha-label")}{" "}
+        {t(labelKey)}{" "}
         <span className="required" aria-hidden="true">
           *
         </span>
@@ -213,7 +217,7 @@ export const CaptchaWidget = ({
           <span className="err-icon" aria-hidden="true">
             !
           </span>
-          <span>{t("reg-captcha-load-error")}</span>
+          <span>{t(loadErrorKey)}</span>
         </p>
       )}
       {errorKey !== null && (
