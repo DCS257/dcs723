@@ -133,9 +133,14 @@ mensajes**, **sesión**, **protección frente a intentos**, **cierre de sesión*
 3. La sesión **no caduca por tiempo**: ni expiración absoluta ni por
    inactividad. No existe opción «recordarme». Permanece válida hasta que el
    usuario cierra sesión (P-2; D-3).
-4. La posesión de una sesión válida de una cuenta activa es la condición para
+4. La cookie de sesión es **persistente** en el equipo del usuario, no de sesión
+   de navegador: la sesión sigue siendo válida hasta el logout aunque se cierre
+   el navegador (decisión OQ-2, dcs, 2026-12-18). Los atributos concretos
+   (`Secure`, `HttpOnly`, `SameSite`, expiración máxima admitida por el
+   navegador) los concretará el arquitecto en Fase 3.
+5. La posesión de una sesión válida de una cuenta activa es la condición para
    acceder a los módulos privados (RT-7; REQ-012).
-5. El login y las operaciones autenticadas que cambian estado se protegen frente
+6. El login y las operaciones autenticadas que cambian estado se protegen frente
    a CSRF mediante cookie `SameSite` y token CSRF; una operación protegida sin
    token válido se rechaza (P-8; REQ-021).
 
@@ -143,10 +148,14 @@ mensajes**, **sesión**, **protección frente a intentos**, **cierre de sesión*
 
 - Se admite un máximo de **5 intentos fallidos cada 15 minutos por IP y por
   correo** (RT-5; P-4).
+- Solo cuentan los intentos fallidos. Las dimensiones **IP** y **correo** se
+  computan de forma independiente y se rechaza en cuanto cualquiera de las dos
+  supera el límite (decisión OQ-1, dcs, 2026-12-18).
+- La ventana de 15 minutos caduca por sí sola; un acceso correcto **no reinicia**
+  el contador anticipadamente (decisión OQ-1, dcs, 2026-12-18).
 - Al superarse el límite, la respuesta es controlada y genérica, no revela si la
   cuenta existe y no existe bloqueo permanente de la cuenta (RB-7; REQ-009).
-- Un intento correcto no se ve impedido por el simple paso del tiempo una vez
-  fuera de la ventana de 15 minutos.
+- Pasada la ventana de 15 minutos, un intento correcto vuelve a ser posible.
 - El CAPTCHA se exige con independencia de que el límite esté cerca de agotarse.
 
 ### Cierre de sesión (logout)
@@ -208,9 +217,12 @@ Fase 3):
 - **CAPTCHA**: interfaz con el proveedor Google reCAPTCHA; el servidor verifica
   el token antes de conceder el acceso. La versión/variante se concreta en
   Fase 3.
-- **Sesión**: cookie de sesión con los atributos `Secure`, `HttpOnly` y
-  `SameSite`; identificador regenerado tras autenticar; sesión sin expiración
-  absoluta ni por inactividad (D-3); invalidación en servidor al hacer logout.
+- **Sesión**: cookie de sesión persistente en el equipo del usuario (no de sesión
+  de navegador), con los atributos `Secure`, `HttpOnly` y `SameSite`; el
+  arquitecto concretará en Fase 3 los atributos y la expiración máxima admitida
+  por el navegador. Identificador regenerado tras autenticar; sesión sin
+  expiración absoluta ni por inactividad (D-3); invalidación en servidor al hacer
+  logout.
 - **Protección CSRF**: token CSRF exigido en el login y en las operaciones
   autenticadas que cambian estado.
 - **Cierre de sesión**: operación que invalida la sesión actual y limpia la
@@ -261,22 +273,26 @@ Fase 3):
   contra Google reCAPTCHA, muestra el mensaje genérico y no concede acceso,
   aunque el cliente hubiera marcado el CAPTCHA como superado. (REQ-005, REQ-006,
   REQ-014; RB-2, RB-3; RT-4)
-- [ ] CA-7: Dadas más de 5 solicitudes de acceso fallidas en 15 minutos desde la
-  misma IP o para el mismo correo, cuando se intenta el sexto acceso, entonces el
-  sistema responde de forma controlada y genérica, sin revelar si la cuenta
-  existe, no concede acceso aun con credenciales y CAPTCHA válidos y no bloquea
-  permanentemente la cuenta: pasada la ventana de 15 minutos, un acceso con
-  credenciales válidas vuelve a ser posible. (REQ-009, REQ-015; RB-7; RT-5)
+- [ ] CA-7: Dados 5 intentos fallidos dentro de una ventana de 15 minutos para el
+  mismo correo o desde la misma IP, cuando se intenta un nuevo acceso dentro de
+  esa ventana, entonces el sistema lo rechaza de forma controlada y genérica, sin
+  revelar si la cuenta existe, aun con credenciales y CAPTCHA válidos; las
+  dimensiones IP y correo se computan de forma independiente y se rechaza en
+  cuanto cualquiera supera el límite, solo cuentan los intentos fallidos, un
+  acceso correcto no reinicia el contador anticipadamente y no hay bloqueo
+  permanente: pasada la ventana de 15 minutos, un acceso con credenciales válidas
+  vuelve a ser posible. (REQ-009, REQ-015; RB-7; RT-5)
 - [ ] CA-8: Dado un usuario con sesión iniciada, cuando transcurre un tiempo
-  prolongado sin actividad o mucho tiempo desde la autenticación, entonces la
-  sesión sigue siendo válida y le permite acceder a los módulos privados; y el
-  formulario y la página de Login no ofrecen ninguna opción «recordarme».
-  (REQ-008, REQ-016; RB-6; RT-6; D-3)
+  prolongado sin actividad, mucho tiempo desde la autenticación o se cierra el
+  navegador y se abre de nuevo en el mismo equipo, entonces la sesión sigue siendo
+  válida (la cookie de sesión es persistente, no de sesión de navegador) y le
+  permite acceder a los módulos privados; y el formulario y la página de Login no
+  ofrecen ninguna opción «recordarme». (REQ-008, REQ-016; RB-6; RT-6; D-3)
 - [ ] CA-9: Dado un usuario autenticado, cuando cierra su sesión, entonces el
-  servidor invalida la sesión actual y limpia la cookie; la reutilización de la
-  cookie anterior no concede acceso; no existe en v1 una opción de «cerrar
-  sesión en todos los dispositivos» y otras sesiones del usuario no se
-  invalidan. (REQ-019, REQ-008; RB-6)
+  servidor invalida la sesión actual y limpia la cookie persistente; la
+  reutilización de la cookie anterior no concede acceso; no existe en v1 una
+  opción de «cerrar sesión en todos los dispositivos» y otras sesiones del
+  usuario no se invalidan. (REQ-019, REQ-008; RB-6)
 - [ ] CA-10: Dado un usuario que inicia sesión, cuando se compara el
   identificador de sesión anterior a la autenticación con el resultante tras
   autenticarse, entonces son distintos (el identificador se regenera tras
@@ -330,11 +346,13 @@ Fase 3):
 - Campos de correo y/o contraseña vacíos: rechazo con el mensaje genérico.
 - CAPTCHA ausente, inválido, expirado o ya utilizado: rechazo en servidor con el
   mensaje genérico; no se concede acceso.
-- Límite de intentos excedido (más de 5 intentos fallidos en 15 minutos por IP o
-  por correo): rechazo controlado y genérico; no hay bloqueo permanente de la
-  cuenta; pasada la ventana se permite un nuevo intento.
-- Sesión usada mucho tiempo después de autenticarse o tras un largo periodo de
-  inactividad: sigue siendo válida (sin caducidad).
+- Límite de intentos excedido (5 intentos fallidos en 15 minutos para el mismo
+  correo o desde la misma IP, dimensiones independientes): rechazo controlado y
+  genérico; un acceso correcto no reinicia el contador anticipadamente; no hay
+  bloqueo permanente de la cuenta; pasada la ventana se permite un nuevo intento.
+- Sesión usada mucho tiempo después de autenticarse, tras un largo periodo de
+  inactividad o tras cerrar y reabrir el navegador en el mismo equipo: sigue
+  siendo válida (sin caducidad; cookie persistente, decisión OQ-2).
 - Cookie de sesión reutilizada tras cerrar sesión: rechazada.
 - Operación de login o autenticada que cambia estado sin token CSRF válido:
   rechazada.
@@ -346,14 +364,24 @@ Fase 3):
 
 ## Preguntas abiertas
 
-- [ ] OQ-1: Para el límite de 5 intentos fallidos cada 15 minutos por IP y por
+- [x] OQ-1: Para el límite de 5 intentos fallidos cada 15 minutos por IP y por
   correo (P-4; CA-7), ¿el cómputo de cada dimensión es independiente (se rechaza
   en cuanto cualquiera supera el límite) y un acceso correcto reinicia el contador
-  de la cuenta? — Bloquea: CA-7 — Responde: propietario (dcs) + architect.
-- [ ] OQ-2: Con la sesión sin caducidad y sin opción «recordarme» (P-2), ¿la
+  de la cuenta? — Bloquea: CA-7 — Responde: propietario (dcs) + architect. —
+  **Decisión (dcs, 2026-12-18):** las dimensiones IP y correo se computan de
+  forma independiente y se rechaza en cuanto cualquiera supera el límite; solo
+  cuentan intentos fallidos; la ventana de 15 minutos caduca por sí sola y un
+  acceso correcto no reinicia el contador anticipadamente.
+- [x] OQ-2: Con la sesión sin caducidad y sin opción «recordarme» (P-2), ¿la
   cookie de sesión es de sesión de navegador (se descarta al cerrar el navegador)
   o persistente en el equipo del usuario? — Bloquea: CA-8, CA-9 — Responde:
-  propietario (dcs) + architect.
+  propietario (dcs) + architect. — **Decisión (dcs, 2026-12-18):** la cookie de
+  sesión es persistente en el equipo del usuario, no de sesión de navegador, para
+  que la sesión siga siendo válida hasta el logout aunque se cierre el navegador;
+  los atributos concretos (`Secure`, `HttpOnly`, `SameSite`, expiración máxima
+  admitida por el navegador) los concretará el architect en Fase 3.
+
+> No quedan preguntas abiertas pendientes de decisión.
 
 ## Desviaciones declaradas
 
