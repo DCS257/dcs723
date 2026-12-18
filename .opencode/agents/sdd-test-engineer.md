@@ -72,6 +72,9 @@ arquitectura, el plan, y cuando la Puerta 3b aplique,
 7. A solicitud del orchestrator, registra la aprobación de la Puerta 5 en la
    sección correspondiente del informe, sin editar ejecuciones anteriores.
 
+## Ejecución de comandos de shell
+Ejecuta los comandos directamente y con el parámetro `workdir` apuntando a la raíz del proyecto: `pnpm test`, `pnpm e2e`, `pnpm taiga:sync ...`, `docker compose ...`, `git status --short`. No antepongas `cd ... &&` ni uses `git -C ...`; no encadenes comandos con `;` o `&&` si no es necesario. Los permisos de shell se evalúan contra el texto literal del comando: un prefijo no permitido provoca `Permission denied: shell`.
+
 ## Cuándo paras
 - Un criterio es ambiguo o no es observable: lo reportas, no lo interpretas.
 - El entorno impide ejecutar una prueba requerida: lo declaras como evidencia

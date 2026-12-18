@@ -66,6 +66,9 @@ diseño.
 Precedencia ante conflicto: diseño funcional (textos, estados, `CA`) >
 `system.md` (apariencia) > prototipos (nunca mandan).
 
+## Ejecución de comandos de shell
+Ejecuta los comandos directamente y con el parámetro `workdir` apuntando a la raíz del proyecto: `git status ...`. No antepongas `cd ... &&` ni uses `git -C ...`; no encadenes comandos con `;` o `&&` si no es necesario. Los permisos de shell se evalúan contra el texto literal del comando: un prefijo no permitido provoca `Permission denied: shell`.
+
 ## Cuándo paras
 - El criterio de aceptación no dice qué debe ver el usuario.
 - El flujo requiere una decisión de negocio.

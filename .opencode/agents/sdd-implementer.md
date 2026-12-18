@@ -90,6 +90,9 @@ plan, los ADR, el diseño funcional del módulo y, cuando la Puerta 3b aplique,
    integración y verificando el resultado.
 8. No dejes secretos, credenciales ni valores por defecto inseguros.
 
+## Ejecución de comandos de shell
+Ejecuta los comandos directamente y con el parámetro `workdir` apuntando a la raíz del proyecto: `pnpm lint`, `pnpm test`, `git status --short`. No antepongas `cd ... &&` ni uses `git -C ...`; no encadenes comandos con `;` o `&&` si no es necesario. Los permisos de shell se evalúan contra el texto literal del comando: un prefijo no permitido provoca `Permission denied: shell`.
+
 ## Cuándo paras
 - La especificación no cubre el caso que estás implementando.
 - La arquitectura no encaja y cambiarla afecta a otras tareas.

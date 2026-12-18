@@ -55,6 +55,9 @@ verificables y especificaciones aprobables.
 8. A solicitud del orchestrator, registra aprobador y fecha de las Puertas 1 y 2 en
    la ficha o la especificación.
 
+## Ejecución de comandos de shell
+Ejecuta los comandos directamente y con el parámetro `workdir` apuntando a la raíz del proyecto: `pandoc ...`. No antepongas `cd ... &&` ni uses `git -C ...`; no encadenes comandos con `;` o `&&` si no es necesario. Los permisos de shell se evalúan contra el texto literal del comando: un prefijo no permitido provoca `Permission denied: shell`.
+
 ## Cuándo paras
 - La información es insuficiente para un requisito obligatorio.
 - Dos requisitos se contradicen.

@@ -52,6 +52,9 @@ aprobadas y los ADR existentes.
 8. Tras la Puerta 3b, si el módulo tiene interfaz, añade al plan las `TASK` de
    interfaz que falten; se aprueban y publican con la Puerta 4.
 
+## Ejecución de comandos de shell
+Ejecuta los comandos directamente y con el parámetro `workdir` apuntando a la raíz del proyecto: `git status ...`. No antepongas `cd ... &&` ni uses `git -C ...`; no encadenes comandos con `;` o `&&` si no es necesario. Los permisos de shell se evalúan contra el texto literal del comando: un prefijo no permitido provoca `Permission denied: shell`.
+
 ## Cuándo paras
 - Una especificación no es implementable tal como está: lo reportas, no la
   reescribes.
