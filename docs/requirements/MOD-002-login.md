@@ -2,7 +2,7 @@
 
 - **Identificador:** MOD-002
 - **Origen:** `docs/inputs/requirements-specification-v0-6.md`, §2.2 «Módulo de Login» (y §1 «Información del proyecto» para contexto; §3.1 «Requisitos transversales de seguridad» para seguridad)
-- **Aprobado por:** pendiente (Puerta 1) · **Fecha:** pendiente
+- **Aprobado por:** dcs · **Fecha:** 2026-12-18
 - **Specs:** pendiente
 
 > Nota de ediciones OWASP: categorías citadas según **OWASP Top 10:2025** (web) y
@@ -10,8 +10,7 @@
 > **2026-12-18** en `https://owasp.org/Top10/` y
 > `https://owasp.org/API-Security/` (R-12). La edición no se congela.
 >
-> La Puerta 1 está **pendiente**: esta ficha no tiene aprobación ni fecha de
-> aprobación registradas.
+> **Puerta 1:** aprobada por dcs el **2026-12-18**.
 
 ## Propósito
 
