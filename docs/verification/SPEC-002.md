@@ -585,3 +585,68 @@ lo retire, como se hizo con P-2 en MOD-001.
 Dado el veredicto `NO CONFORME`, no se movió ninguna historia a `Done`. Las
 historias `US-001`–`US-007` permanecen en **`In progress`**; no se movió ninguna
 tarea.
+
+## Cierre 2026-12-18 — Decisión P-9 y veredicto final
+
+- **Veredicto final:** **CONFORME**
+- **Decisión del propietario:** **P-9** (`dcs`, **2026-12-18**), registrada en
+  `docs/architecture/MOD-002-login.md` §9 (líneas 426–435) y
+  `docs/plan/SPEC-002.md` §Presupuestos de rendimiento y
+  §Trazabilidad de decisiones del propietario (líneas 92–100, 159–165):
+  > se retira el presupuesto Lighthouse móvil (LCP ≤ 2,5 s, CLS ≤ 0,1,
+  > INP ≤ 200 ms) del alcance de MOD-002 y no se tendrá en cuenta. Motivo: no
+  > hay herramienta Lighthouse ni entorno móvil controlado en la Fase 6.
+  > Riesgo residual: el rendimiento percibido de carga (LCP/CLS/INP) no queda
+  > medido en MOD-002; los presupuestos vigentes de rendimiento frontend son el
+  > tamaño del chunk de ruta (≤ 150 KB gzip) y la respuesta de interacción de
+  > formulario (≤ 100 ms). No modifica requisitos ni criterios `CA` de
+  > `SPEC-002`.
+- **Cierre de P-3:** la observación pendiente P-3 (presupuesto Lighthouse móvil
+  no verificado) queda **cerrada** por P-9: el presupuesto sale del alcance de
+  MOD-002. No se modifica ningún requisito ni ningún `CA` de `SPEC-002`.
+- **Riesgo residual aceptado:** el rendimiento percibido de carga
+  (LCP/CLS/INP) no queda medido en MOD-002. Los presupuestos frontend vigentes
+  sí están verificados en la última re-verificación: chunk de ruta **50,77 KB
+  gzip** de entrada y **2,26 KB gzip** para `LoginPage` (≤150 KB), interacción
+  de formulario **9,14 ms** en `pnpm test` / **44,80 ms** de validación de
+  registro en `test:coverage` (≤100 ms), accesibilidad WCAG 2.1 AA (axe-core sin
+  violaciones críticas/serias en P-01, P-01b y P-04 es/en; contraste, foco y
+  objetivos ≥44×44 px medidos en Chromium), conformidad visual con `system.md`
+  v1.3 y capturas `docs/verification/evidence/mod-002-login-{320,desktop}.png`.
+  Los presupuestos de backend con PostgreSQL real (login interno/extremo,
+  session, logout, rate limit, búsquedas, 5 consultas por login, scrypt con
+  P-1) y el timeout de CAPTCHA ≤5 s también siguen verificados.
+- **Resultados vigentes de la última re-verificación (2026-12-18, sin nueva
+  ejecución):** `pnpm test` 464/464 (contracts 30, API 280, web 154);
+  `pnpm test:coverage` en verde con API 96,09 % líneas / 85,96 % ramas /
+  93,41 % funciones y web 93,99 % / 89,29 % / 92,38 %; `pnpm e2e` 20/20 en
+  Chromium; F-1 (build de `@dcs723/contracts`), F-2 (`/forgot-password`
+  reservada vacía) y F-3 (P-04 «Cerrar sesión» clicable a escritorio y 320 px
+  sin scroll horizontal) cerrados con evidencia; `CA-1`–`CA-19` todos
+  **`CONFORME`**, sin criterios sin cobertura; desviaciones D-1, D-2 y D-3
+  aceptadas por `dcs` (2026-12-18).
+- **Conclusión:** con P-9 registrada, no queda ningún criterio `CA`, presupuesto
+  vigente del plan ni hallazgo abierto sin resolver. El riesgo residual de
+  rendimiento percibido (LCP/CLS/INP) queda aceptado por el propietario. El
+  veredicto final de MOD-002 / SPEC-002 es **CONFORME**.
+
+### Tablero (R-7/R-9)
+
+Con el veredicto `CONFORME` registrado en esta sección, se mueven las historias
+`US-001`–`US-007` a `Done` una a una mediante `pnpm taiga:sync status`,
+releyendo cada cambio. No se mueve ninguna tarea.
+
+### Estado de tarjetas tras el cierre 2026-12-18
+
+Movidas una a una con `pnpm taiga:sync status` y releídas en la respuesta del
+comando:
+
+- `SPEC-002/US-001 (#30)`: `In progress` → **`Done`**
+- `SPEC-002/US-002 (#31)`: `In progress` → **`Done`**
+- `SPEC-002/US-003 (#32)`: `In progress` → **`Done`**
+- `SPEC-002/US-004 (#33)`: `In progress` → **`Done`**
+- `SPEC-002/US-005 (#34)`: `In progress` → **`Done`**
+- `SPEC-002/US-006 (#35)`: `In progress` → **`Done`**
+- `SPEC-002/US-007 (#36)`: `In progress` → **`Done`**
+
+No se movió ninguna tarea: su estado corresponde a la implementación.
