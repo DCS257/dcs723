@@ -650,3 +650,16 @@ comando:
 - `SPEC-002/US-007 (#36)`: `In progress` → **`Done`**
 
 No se movió ninguna tarea: su estado corresponde a la implementación.
+
+## Puerta 5 — Entrega
+
+- **Aprobado por:** dcs · **Fecha:** 2026-12-18
+- **Registro:** aprobación registrada a solicitud del orchestrator el
+  2026-12-18, con el veredicto final `CONFORME` y la decisión **P-9**
+  (Lighthouse móvil LCP/CLS/INP fuera del alcance de MOD-002) y las
+  desviaciones **D-1** (sin MFA), **D-2** (sin alertas en tiempo real) y
+  **D-3** (sesión sin caducidad), aceptadas por dcs el 2026-12-18, como
+  contexto. La sección «Puerta 5 — Entrega» de la primera ejecución
+  (`NO CONFORME`) se conserva como histórica y queda superada por esta
+  aprobación final.
+- **Efecto:** cierre de la Puerta 5 de MOD-002 / SPEC-002.
