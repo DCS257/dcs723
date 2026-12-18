@@ -38,6 +38,10 @@
   contraseña que el usuario introduce para autenticarse. (Fuente: §2.2.)
 - **Sesión**: estado autenticado del usuario tras un login satisfactorio,
   generado y gestionado conforme a RT-6; condición para acceder a los módulos
-  privados. (Fuente: §1, §2.2, §3.1.)
+  privados. En MOD-002 no caduca por tiempo (decisión P-2, dcs, 2026-12-18;
+  D-3 de MOD-002). (Fuente: §1, §2.2, §3.1.)
 - **Usuario activo**: usuario cuya cuenta de usuario está en estado `activo`;
   único que puede autenticarse en el Módulo de Login. (Fuente: §1, §2.2.)
+- **Cierre de sesión (logout)**: acción del usuario autenticado que invalida la
+  sesión actual en el servidor y limpia la cookie; en v1 no cierra las sesiones
+  en otros dispositivos. (Fuente: decisión P-3 de MOD-002, dcs, 2026-12-18.)
