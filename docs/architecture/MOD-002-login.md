@@ -99,7 +99,7 @@ Principios aplicados:
   `GET /openapi.json` el mismo documento que `packages/contracts/openapi.yaml`.
 - Módulo puro compartido en `packages/contracts` con constantes del módulo:
   `SESSION_COOKIE_NAME = "dcs_session"`, `CSRF_HEADER_NAME = "X-CSRF-Token"`,
-  `SESSION_COOKIE_MAX_AGE_SECONDS = 34560000`, rutas frontend `/login` y
+  `SESSION_COOKIE_MAX_AGE_SECONDS = 34560000`, rutas frontend `/`, `/login` y
   `/forgot-password`, y códigos de error (`LOGIN_FAILED`, `CSRF_INVALID`). Lo
   consumen API y frontend para no duplicar literales.
 
@@ -112,12 +112,16 @@ en `docs/design/prototypes/` tras la Puerta 3b. La arquitectura fija:
 
   | Ruta | Uso |
   |---|---|
+  | `/` | Página raíz autenticada mínima y provisional: tras el login se redirige aquí; muestra una página en blanco con un botón de logout. No implementa módulos privados (MOD-004 a MOD-008) |
   | `/login` | Página de Login (pública); enlaza siempre a `/forgot-password` |
   | `/forgot-password` | Ruta reservada al Módulo de Recuperar contraseña (MOD-003); MOD-002 no implementa lógica ni pantalla en esta ruta |
 
   La ruta `/login` ya estaba reservada por MOD-001 (decisión D-2 de MOD-001).
   La ruta `/forgot-password` sigue el patrón inglés `kebab-case` de las rutas
-  existentes (`/register`, `/confirm-email`, `/login`).
+  existentes (`/register`, `/confirm-email`, `/login`). La ruta `/` es la página
+  raíz autenticada mínima provisional hasta que existan los módulos privados
+  (decisión del propietario dcs, 2026-12-18); exige sesión autenticada y su único
+  contenido previsto es el botón de logout, sin lógica de módulos privados.
 - **Servicio de API** en `services/` (sin `fetch` directo en componentes, con
   `AbortController`): obtiene el CSRF token con `GET /api/v1/auth/session`, lo
   envía en `X-CSRF-Token`, incluye `credentials: "include"` y maneja la
@@ -416,11 +420,6 @@ Google se contabilizan aparte. Objetivo a verificar en Fase 6.
 | Consultas por login | ≤ 7 consultas (rate check 2 + sesión CSRF 1 + usuario 1 + fallo/registro 1 + borrar anónima 1 + crear autenticada 1); sin N+1 | Conteo en prueba de repositorio |
 | Frontend (cuando exista interfaz, tras 3b) | chunk de la ruta ≤ 150 KB gzip; LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil (no se retiran en MOD-002 salvo decisión del propietario) | Análisis de build y Lighthouse |
 | Interacción de formulario (validación/uso) | feedback ≤ 100 ms tras el evento | Prueba de UI/medición |
-
-Nota de entorno: en CI sobre el NAS (recursos limitados), los presupuestos
-wall-clock se verifican en el entorno local de referencia y se miden/reportan en
-CI, según la decisión del propietario para el piloto MOD-001 (gobernanza B.2).
-Para MOD-002 se propone el mismo criterio y se somete a la Puerta 3a.
 
 ## 10. Presupuestos de accesibilidad
 

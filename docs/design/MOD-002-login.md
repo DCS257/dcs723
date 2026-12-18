@@ -29,26 +29,32 @@
 > real (sin interfaz); **P-8** CSRF y regeneración del identificador de sesión;
 > **OQ-2** cookie persistente (no de sesión de navegador); **RT-8** idiomas
 > español e inglés. Rutas frontend fijadas en la arquitectura §2.3: `/login` y
-> `/forgot-password` (reservada a MOD-003).
+> `/forgot-password` (reservada a MOD-003). Decisión del propietario (dcs,
+> 2026-12-18) sobre **H-1**: el destino tras el login y de «Continuar a la
+> plataforma» es la raíz del proyecto (`/`), una página en blanco con un botón de
+> logout como contenido provisional hasta los módulos privados (P-04).
 
 ## Pantallas
 
 | Pantalla | Actor | Criterios que sirve | Datos que necesita |
 |---|---|---|---|
 | **P-01 · Inicio de sesión** (formulario, ruta `/login`) | Visitante; usuario con cuenta `activo`; usuario con cuenta `pendiente` (recibe el mismo error genérico) | CA-1, CA-2, CA-3, CA-4, CA-5, CA-6, CA-7, CA-8 (ausencia de «recordarme»), CA-13, CA-14, CA-19 (REQ-001 a REQ-011, REQ-014, REQ-015; RB-1 a RB-3, RB-5, RB-7; US-001 a US-006) | Campos `email` (texto, sin normalizar), `password`, `captchaToken`; token CSRF de `GET /api/v1/auth/session`; clave pública del widget reCAPTCHA (`VITE_RECAPTCHA_SITE_KEY`); resultado de `POST /api/v1/auth/login` (`200 {status, csrfToken}` o error del contrato); ruta `/forgot-password` (constante compartida) |
-| **P-01b · Estado autenticado de la página de Login** (mismo `/login` cuando ya hay sesión) | Usuario con sesión válida de cuenta `activo` | CA-1, CA-8, CA-18 (parte observable: sesión válida); CA-19 no aplica | Resultado de `GET /api/v1/auth/session` (`authenticated: true`); datos de sesión no sensibles (`authenticated`, `csrfToken`); destino de la zona privada (fuera del módulo) |
-| **P-02 · Cierre de sesión** (control «Cerrar sesión» en la cabecera de la zona autenticada; el alojamiento de la zona privada pertenece a MOD-004 a MOD-008) | Usuario autenticado con sesión activa | CA-9, CA-11 (CSRF), CA-18; REQ-019; US-007 | Token CSRF vigente de la sesión (`X-CSRF-Token`); resultado de `POST /api/v1/auth/logout` (`204` o `403 CSRF_INVALID` / error) |
+| **P-01b · Estado autenticado de la página de Login** (mismo `/login` cuando ya hay sesión) | Usuario con sesión válida de cuenta `activo` | CA-1, CA-8, CA-18 (parte observable: sesión válida); CA-19 no aplica | Resultado de `GET /api/v1/auth/session` (`authenticated: true`); datos de sesión no sensibles (`authenticated`, `csrfToken`); destino `/` (raíz, constante compartida de la aplicación) |
+| **P-02 · Cierre de sesión** (acción y control «Cerrar sesión»; se ofrece en P-04 y en P-01b; su alojamiento en la zona privada definitiva pertenece a MOD-004 a MOD-008) | Usuario autenticado con sesión activa | CA-9, CA-11 (CSRF), CA-18; REQ-019; US-007 | Token CSRF vigente de la sesión (`X-CSRF-Token`); resultado de `POST /api/v1/auth/logout` (`204` o `403 CSRF_INVALID` / error) |
 | **P-03 · Enlace a recuperación de contraseña** (destino `/forgot-password`, no es pantalla de MOD-002) | Visitante | CA-13 (REQ-010; P-6; US-005) | Enlace visible siempre en P-01 y P-01b con destino `/forgot-password`; no se carga ni se implementa lógica ni pantalla en MOD-002 |
+| **P-04 · Página raíz autenticada** (ruta `/`, provisional hasta los módulos privados; contenido en blanco con solo el botón «Cerrar sesión») | Usuario autenticado con sesión activa de cuenta `activo` | CA-1 (destino tras login), CA-9, CA-11 (CSRF), CA-14, CA-18 (parte observable: requiere sesión válida); US-007 | Estado de sesión y token CSRF de `GET /api/v1/auth/session` (`authenticated: true`, `csrfToken`); resultado de `POST /api/v1/auth/logout`; rutas `/login` y `/` (constantes compartidas); textos `logout-*` y `login-logged-out` en es/en |
 
 Notas de inventario:
 
 - **Fuera del alcance de MOD-002:** la pantalla de recuperación de contraseña
   de MOD-003 en `/forgot-password` (solo se enlaza); registro y confirmación de
   correo (MOD-001); los módulos privados (MOD-004 a MOD-008) y su layout; la
-  administración; el segundo factor (D-1); las alertas en tiempo real (D-2, sin
-  interfaz); el cierre de sesión en todos los dispositivos (P-3: no se crea
-  control); la opción «recordarme» (P-2: no existe control ni texto equivalente);
-  la caducidad por tiempo (D-3: no hay cuenta atrás ni aviso de expiración).
+  administración; el segundo factor (D-1 de la ficha, MFA); las alertas en
+  tiempo real (D-2, sin interfaz); el cierre de sesión en todos los dispositivos
+  (P-3: no se crea control); la opción «recordarme» (P-2: no existe control ni
+  texto equivalente); la caducidad por tiempo (D-3: no hay cuenta atrás ni aviso
+  de expiración); el contenido funcional de los módulos privados (MOD-004 a
+  MOD-008), que sustituirá provisionalmente al contenido en blanco de P-04.
 - **Sin listados ni estado vacío de pantalla:** el módulo no muestra listados. El
   «vacío» aplica a los campos sin rellenar y a la falta de token CAPTCHA, que
   producen el mismo mensaje genérico (CA-19, CA-6).
@@ -57,9 +63,17 @@ Notas de inventario:
   `es` o `en`; todos los literales, mensajes y el atributo `lang` del documento
   cambian con él (CA-14, RT-8). MOD-002 no añade una opción de idioma dentro del
   formulario.
-- **POST-login:** el destino de navegación tras el éxito es la entrada de la zona
-  privada; su ruta concreta pertenece a MOD-004 y se registra como pendiente en
-  «Dudas y huecos» (D-1). MOD-002 no dibuja ninguna pantalla privada.
+- **POST-login (H-1, resuelto):** el destino de navegación tras el éxito del
+  login y de «Continuar a la plataforma» es la raíz del proyecto (`/`), que
+  muestra la página provisional P-04 (contenido en blanco y solo el botón
+  «Cerrar sesión»). MOD-002 no dibuja ninguna pantalla privada; el contenido de
+  los módulos privados pertenece a MOD-004 a MOD-008.
+- **Página raíz autenticada (P-04):** es deliberadamente **en blanco**, sin
+  encabezado, navegación ni textos de producto: solo el botón «Cerrar sesión» y,
+  cuando exista un error de cierre de sesión, su alerta asociada. Es provisional
+  hasta que los módulos privados sustituyan su contenido. Si alguien sin sesión
+  válida abre `/`, se le redirige a `/login` (el acceso privado exige sesión
+  activa, CA-18; RT-7).
 - **Página de Login autenticada (P-01b):** el estado autenticado existe para que
   quien visita `/login` con sesión válida no vea un formulario de acceso; se
   cubre en el presupuesto de accesibilidad de la arquitectura §10 («sesión
@@ -85,25 +99,25 @@ Notas de inventario:
 | **CAPTCHA — alternativa accesible** | El widget v2 ofrece su alternativa de verificación (desafío de audio) y estado anunciado; el acceso es completable solo con teclado. |
 | **Error general — CSRF / sesión de pre-autenticación inválida** | Respuesta `403 CSRF_INVALID`: el servicio de API reobtiene el token con `GET /api/v1/auth/session` y reintenta una vez; si vuelve a fallar, alerta general `login-error-session` («No se pudo completar el inicio de sesión. Recarga la página e inténtalo de nuevo.»), no revela detalles internos. El formulario conserva el correo; contraseña vacía; CAPTCHA reiniciado. |
 | **Error general — red / 400 / 413 / 500** | Fallo de conexión: alerta general `login-error-network`. `400 BAD_REQUEST`, `413 PAYLOAD_TOO_LARGE` o `500 INTERNAL_ERROR`: alerta general `login-error-unexpected`; nunca se muestran trazas ni detalles internos. Foco en la alerta; el correo se conserva y la contraseña se vacía. |
-| **Éxito** | Respuesta `200 {status:"authenticated", csrfToken}` con `Set-Cookie` regenerada: se actualiza el token CSRF en memoria y se navega al destino de la zona privada (ver D-1). El formulario deja de mostrarse; no hay paso intermedio ni opción «recordarme». No se anuncia la contraseña ni el token. |
-| **Sesión ya iniciada (P-01b)** | Si el bootstrap inicial devuelve `authenticated: true`, la pantalla muestra el panel `login-authenticated-title` / `login-authenticated-body` con el botón/enlace «Continuar a la plataforma» (destino de la zona privada) y el control «Cerrar sesión» (P-02). Sin formulario de acceso. El enlace a `/forgot-password` sigue visible (CA-13 «siempre»). |
+| **Éxito** | Respuesta `200 {status:"authenticated", csrfToken}` con `Set-Cookie` regenerada: se actualiza el token CSRF en memoria y se navega a la raíz `/` (P-04, H-1). El formulario deja de mostrarse; no hay paso intermedio ni opción «recordarme». No se anuncia la contraseña ni el token. |
+| **Sesión ya iniciada (P-01b)** | Si el bootstrap inicial devuelve `authenticated: true`, la pantalla muestra el panel `login-authenticated-title` / `login-authenticated-body` con el botón/enlace «Continuar a la plataforma» (destino `/`) y el control «Cerrar sesión» (P-02). Sin formulario de acceso. El enlace a `/forgot-password` sigue visible (CA-13 «siempre»). |
 | **Vacío** | No aplica como estado de pantalla. Campos vacíos y CAPTCHA sin token → mensaje genérico único (CA-19). |
 
 ### P-01b · Estado autenticado en `/login`
 
 | Estado | Descripción |
 |---|---|
-| **Inicial** | Panel con encabezado `login-authenticated-title`, texto `login-authenticated-body`, enlace/botón «Continuar a la plataforma», control «Cerrar sesión» (P-02) y enlace a `/forgot-password`. Foco en el encabezado (`role="status"`/región anunciada). |
+| **Inicial** | Panel con encabezado `login-authenticated-title`, texto `login-authenticated-body`, enlace/botón «Continuar a la plataforma» (destino `/`), control «Cerrar sesión» (P-02) y enlace a `/forgot-password`. Foco en el encabezado (`role="status"`/región anunciada). |
 | **Carga (cierre de sesión)** | Al pulsar «Cerrar sesión», botón deshabilitado con `logout-loading`; estado anunciado en región viva. |
 | **Éxito** | Respuesta `204`: navegación a `/login` con el mensaje de estado `login-logged-out` («Sesión cerrada. Puedes iniciar sesión de nuevo.») y foco en el encabezado o en la alerta informativa `role="status"`. La cookie ya fue limpiada por el servidor; no se conserva estado de sesión en cliente. |
 | **Error** | `403 CSRF_INVALID` o error de red/servidor: alerta general con `logout-error` («No se pudo cerrar la sesión. Inténtalo de nuevo.») y el control sigue disponible para reintentar; no se informa de la sesión como cerrada. |
 | **Vacío** | No aplica. |
 
-### P-02 · Cierre de sesión (control en la zona autenticada)
+### P-02 · Cierre de sesión (acción y control; se ofrece en P-04 y P-01b)
 
 | Estado | Descripción |
 |---|---|
-| **Inicial** | Control «Cerrar sesión» visible y accesible por teclado en la cabecera de la zona autenticada. No existe «cerrar sesión en todos los dispositivos» (P-3) ni se muestra información de otros dispositivos. |
+| **Inicial** | Control «Cerrar sesión» visible y accesible por teclado en P-04 (página raíz provisional) y en P-01b; en los módulos privados futuros se ubicará en su cabecera. No existe «cerrar sesión en todos los dispositivos» (P-3) ni se muestra información de otros dispositivos. |
 | **Carga** | Tras pulsarlo: control deshabilitado con texto «Cerrando sesión…»; región viva `aria-live="polite"`/`role="status"`. Se envía `POST /api/v1/auth/logout` con la cookie de sesión y `X-CSRF-Token`. |
 | **Error** | Fallo de red o `500`: alerta general `logout-error` con opción de reintentar; la sesión no se da por cerrada. `403 CSRF_INVALID`: el servicio reobtiene el CSRF con `GET /api/v1/auth/session` y reintenta una vez; si persiste, `logout-error`. |
 | **Éxito** | `204`: el servidor invalidó la sesión actual y envió `Set-Cookie` con `Max-Age=0`. Se descarta el token CSRF en memoria y se navega a `/login` mostrando `login-logged-out`. |
@@ -114,6 +128,23 @@ Notas de inventario:
 | Estado | Descripción |
 |---|---|
 | **Único** | Enlace `login-forgot-link` visible siempre en P-01 (inicial, carga y error) y en P-01b, con destino `/forgot-password`, operable por teclado y con objetivo ≥ 44×44 px. Es una navegación simple; MOD-002 no implementa la ruta ni su lógica (CA-13, P-6). |
+
+### P-04 · Página raíz autenticada (`/`)
+
+Página provisional hasta los módulos privados (decisión del propietario, dcs,
+2026-12-18; H-1). Contenido **en blanco**: sin encabezado, navegación, textos de
+producto ni datos; solo el botón «Cerrar sesión». Conserva el control global de
+idioma de la aplicación si el contenedor de aplicación lo aporta, sin añadir
+textos propios.
+
+| Estado | Descripción |
+|---|---|
+| **Carga inicial (comprobación de sesión)** | Al abrir `/` se consulta `GET /api/v1/auth/session`. Mientras responde, la página está en blanco y no se añade copy nuevo ni controles; el botón «Cerrar sesión» aún no se muestra para evitar un control inoperante. Si `authenticated: true`, se muestra el botón (estado inicial). Si `authenticated: false`, se navega a `/login`. Si la comprobación falla por red o `500`, se navega a `/login` sin mostrar contenido adicional. |
+| **Inicial** | Página en blanco con un único control interactivo: el botón `logout-button` («Cerrar sesión»), visible, enfocado al cargar la página si no hay otro elemento previo y accesible por teclado. Sin más contenido, enlaces ni listados (CA-9, P-3). No existe «cerrar sesión en todos los dispositivos». |
+| **Carga (cierre de sesión)** | Al pulsar «Cerrar sesión»: botón deshabilitado con texto `logout-loading` («Cerrando sesión…»); región viva `aria-live="polite"`/`role="status"` anuncia el estado. Se envía `POST /api/v1/auth/logout` con la cookie de sesión y `X-CSRF-Token` (P-8). |
+| **Error (cierre de sesión)** | Fallo de red, `500` u otro error no controlado: alerta general con `logout-error` («No se pudo cerrar la sesión. Inténtalo de nuevo.») en `role="alert"`, foco en la alerta; el botón vuelve a estar habilitado para reintentar. No se informa de la sesión como cerrada y no se añade otro contenido a la página. `403 CSRF_INVALID`: el servicio reobtiene el CSRF con `GET /api/v1/auth/session` y reintenta una vez; si persiste, `logout-error`. |
+| **Éxito (cierre de sesión)** | `204`: el servidor invalidó la sesión actual y envió `Set-Cookie` con `Max-Age=0`. Se descarta el token CSRF en memoria y se navega a `/login`, que muestra el estado informativo `login-logged-out` («Sesión cerrada. Puedes iniciar sesión de nuevo.») en `role="status"` con foco en el encabezado o en el mensaje. |
+| **Vacío** | Sí: el vacío es el contenido deliberado de la página (en blanco); el único elemento es el botón «Cerrar sesión» (y, si ocurre, la alerta `logout-error`). |
 
 ## Textos literales
 
@@ -151,11 +182,11 @@ expirado/usado y campos ausentes o inválidos.
 | `login-error-unexpected` | Ha ocurrido un error inesperado. Inténtalo de nuevo más tarde. | An unexpected error occurred. Please try again later. | P-01, alerta general en 400/413/500 y código no mapeado | CA-1 |
 | `login-authenticated-title` | Ya has iniciado sesión | You are already logged in | P-01b, encabezado | CA-1, CA-8 |
 | `login-authenticated-body` | Tu sesión está activa. Puedes continuar a la plataforma o cerrar la sesión. | Your session is active. You can continue to the platform or log out. | P-01b, texto | CA-1, CA-8 |
-| `login-continue` | Continuar a la plataforma | Continue to the platform | P-01b, botón/enlace al destino de la zona privada | CA-1 |
-| `login-logged-out` | Sesión cerrada. Puedes iniciar sesión de nuevo. | You have logged out. You can log in again. | P-01 tras éxito de logout (estado informativo `role="status"`) | CA-9 |
-| `logout-button` | Cerrar sesión | Log out | P-02 / P-01b, control | CA-9 |
-| `logout-loading` | Cerrando sesión… | Logging out… | P-02 / P-01b, control durante la carga | CA-9 |
-| `logout-error` | No se pudo cerrar la sesión. Inténtalo de nuevo. | Could not log out. Please try again. | P-02 / P-01b, alerta general | CA-9 |
+| `login-continue` | Continuar a la plataforma | Continue to the platform | P-01b, botón/enlace a la raíz `/` (P-04) | CA-1 |
+| `login-logged-out` | Sesión cerrada. Puedes iniciar sesión de nuevo. | You have logged out. You can log in again. | P-01 tras éxito de logout desde P-04 o P-01b (estado informativo `role="status"`) | CA-9 |
+| `logout-button` | Cerrar sesión | Log out | P-04 (único contenido) y P-01b, control | CA-9 |
+| `logout-loading` | Cerrando sesión… | Logging out… | P-04 y P-01b, control durante la carga | CA-9 |
+| `logout-error` | No se pudo cerrar la sesión. Inténtalo de nuevo. | Could not log out. Please try again. | P-04 y P-01b, alerta general | CA-9 |
 
 ### Mapeo de errores del contrato a textos
 
@@ -187,9 +218,13 @@ en Puerta 3b de MOD-001); este diseño no crea tokens ni elige dirección visual
     429, 503, CSRF, red, 400/500), el foco se mueve al contenedor de la alerta;
     al volver a la carga, el foco va al botón «Iniciar sesión» deshabilitado o al
     primer campo editable. Tras el éxito, el foco no se pierde antes de navegar
-    al destino privado.
+    a la raíz `/` (P-04).
   - P-01b: al cargar, foco en el encabezado «Ya has iniciado sesión»; en error
     de logout, foco en la alerta.
+  - P-04: al cargar con sesión válida, foco en el botón «Cerrar sesión» (único
+    control de la página); en error de logout, foco en la alerta `logout-error`;
+    tras el éxito, navegación a `/login` con foco en el encabezado o en el
+    mensaje de estado `login-logged-out`.
   - P-02: tras el éxito, navegación a `/login` con foco en el encabezado o en el
     mensaje de estado `login-logged-out`.
   - Foco visible en todos los controles interactivos con contorno de foco del
@@ -232,7 +267,10 @@ en Puerta 3b de MOD-001); este diseño no crea tokens ni elige dirección visual
     casilla del CAPTCHA y enlaces. El envío del formulario se activa con `Enter`
     en un campo o con el botón.
   - En P-01b y P-02: «Continuar a la plataforma», «Cerrar sesión» y el enlace a
-    recuperación son alcanzables y activables por teclado.
+    recuperación son alcanzables y activables por teclado. En P-04 el recorrido
+    de tabulación se limita al botón «Cerrar sesión» (y al control global de
+    idioma si lo aporta el contenedor de aplicación); no hay trampas de foco ni
+    controles ocultos.
   - El widget de reCAPTCHA v2 permite completar el desafío sin ratón y ofrece su
     alternativa accesible (desafío de audio); si el widget es externo, el módulo
     no lo sustituye por un control no accesible.
@@ -243,9 +281,12 @@ en Puerta 3b de MOD-001); este diseño no crea tokens ni elige dirección visual
     `CAPTCHA_UNAVAILABLE`, `CSRF_INVALID`, red, 400/413/500) en región viva con
     `role="alert"`; foco movido a ella.
   - Estado de carga del envío (P-01), del bootstrap y del cierre de sesión
-    (P-01b/P-02) en región viva `aria-live="polite"`/`role="status"`.
+    (P-01b/P-04/P-02) en región viva `aria-live="polite"`/`role="status"`.
   - Estado autenticado (P-01b) y mensaje `login-logged-out` tras logout
     anunciados con `role="status"` al enfocarse el encabezado.
+  - En P-04, la carga del cierre de sesión se anuncia con `logout-loading` en
+    región viva y el error con `logout-error` en `role="alert"`; la página no
+    añade texto informativo adicional.
   - Estado del CAPTCHA (cargado, superado, expirado, no disponible, no cargado),
     del control de mostrar/ocultar contraseña y del idioma activo anunciados al
     cambiar.
@@ -285,7 +326,7 @@ librería.
   - Alerta general (región viva `role="alert"`) sobre fondo y borde de error.
   - Botón primario con estado normal, hover, focus-visible y ocupado/
     deshabilitado.
-  - Panel de resultado/superficie (para P-01b y el mensaje de estado tras
+  - Panel de resultado/superficie (para P-01b, P-04 y el mensaje de estado tras
     logout).
   - Enlace del pie del formulario con objetivo ≥ 44×44 px (para
     `login-forgot-link`).
@@ -300,7 +341,11 @@ librería.
   - Estado autenticado de la página `/login` (P-01b) con «Continuar a la
     plataforma» y «Cerrar sesión».
   - Control de cierre de sesión (P-02) con estados normal, carga y error, para
-    la cabecera de la zona autenticada.
+    P-04 y la cabecera de la zona autenticada futura.
+  - Página raíz autenticada provisional (P-04): contenedor en blanco sin textos
+    de producto ni navegación, con la comprobación de sesión (`GET /auth/session`)
+    y el botón «Cerrar sesión» como único contenido; redirección a `/login` sin
+    sesión.
   - Región de estado informativo para `login-logged-out` tras logout.
   - Recursos i18n `es`/`en` de todas las claves de la tabla de textos literales.
 
@@ -321,10 +366,11 @@ librería.
 | P-01 | Fallo de red | Sin respuesta HTTP (`login-error-network`) | Cubierto |
 | P-01 | Clave pública de reCAPTCHA | `VITE_RECAPTCHA_SITE_KEY` (entorno de build, no API) | Cubierto en arquitectura §11 |
 | P-01 / P-01b | Enlace a recuperación | Ruta frontend `/forgot-password` (constante compartida; arquitectura §2.3) | Cubierto |
-| P-01b | Continuar a la zona privada | Ruta de entrada de la zona privada (fuera de MOD-002) | Pendiente (D-1): la fija el diseño de MOD-004; no afecta al contrato de MOD-002 |
-| P-02 | Cierre de la sesión actual | `POST /api/v1/auth/logout` con cookie + `X-CSRF-Token` → `204` + `Set-Cookie` con `Max-Age=0` | Cubierto |
-| P-02 | Error de cierre de sesión | `403 CSRF_INVALID`, `500 INTERNAL_ERROR`, fallo de red | Cubierto |
-| P-01 / P-01b / P-02 | Textos traducidos es/en | Recursos i18n del frontend; la UI traduce por `error.code`, no muestra `message` del servidor | Cubierto |
+| P-01 / P-01b | Destino tras login y «Continuar a la plataforma» | Ruta frontend `/` (raíz del proyecto; constante compartida de la aplicación); no requiere API nueva | Cubierto (H-1 resuelto, dcs 2026-12-18) |
+| P-04 | Comprobar sesión al abrir `/` y redirigir a `/login` sin sesión | `GET /api/v1/auth/session` → `authenticated`; sin API nueva | Cubierto |
+| P-04 | Cierre de la sesión actual | `POST /api/v1/auth/logout` con cookie + `X-CSRF-Token` → `204` + `Set-Cookie` con `Max-Age=0` | Cubierto (mismo contrato que P-02) |
+| P-02 / P-04 | Error de cierre de sesión | `403 CSRF_INVALID`, `500 INTERNAL_ERROR`, fallo de red | Cubierto |
+| P-01 / P-01b / P-02 / P-04 | Textos traducidos es/en | Recursos i18n del frontend; la UI traduce por `error.code`, no muestra `message` del servidor | Cubierto |
 
 Decisiones aprobadas que condicionan la interfaz:
 
@@ -348,18 +394,21 @@ Decisiones aprobadas que condicionan la interfaz:
 
 ## Dudas y huecos
 
+> Nota: el hueco se renombra de `D-1` a `H-1` para no colisionar con la
+> desviación `D-1` de la ficha (MFA).
+
 | Id | Tema | Estado | Resolución | Fecha |
 |---|---|---|---|---|
-| D-1 | Ruta de destino tras el login y de «Continuar a la plataforma» | Abierta (no bloquea 3a ni el contrato de MOD-002) | El destino pertenece a la zona privada (MOD-004 a MOD-008); la navegación de MOD-002 se parametriza con esa ruta cuando se diseñe MOD-004. No impide el diseño funcional ni la Puerta 3b de Login. | — |
+| H-1 | Ruta de destino tras el login y de «Continuar a la plataforma» | Resuelta | Decisión del propietario (dcs): el destino es la raíz del proyecto (`/`), una página en blanco con un botón de logout (P-04), provisional hasta los módulos privados; sin API nueva (reutiliza `GET /api/v1/auth/session` y `POST /api/v1/auth/logout`). | 2026-12-18 |
 
-No hay otras dudas abiertas que afecten a pantallas, estados, textos, datos o
-accesibilidad de MOD-002.
+No quedan dudas ni huecos abiertos que afecten a pantallas, estados, textos,
+datos o accesibilidad de MOD-002.
 
 ## Trazabilidad a criterios de aceptación
 
 | CA | Representación en pantalla | Observación |
 |---|---|---|
-| CA-1 | P-01 formulario (correo, contraseña, CAPTCHA, botón); éxito navega a la zona privada; P-01b estado autenticado | La creación/regeneración de sesión, cookie y acceso privado son backend/otros módulos; la pantalla recoge los datos, supera el CAPTCHA y muestra el resultado |
+| CA-1 | P-01 formulario (correo, contraseña, CAPTCHA, botón); éxito navega a `/` (P-04); P-01b estado autenticado | La creación/regeneración de sesión, cookie y acceso privado son backend/otros módulos; la pantalla recoge los datos, supera el CAPTCHA y muestra el resultado |
 | CA-2 | P-01 alerta general `login-error-generic` en `401 LOGIN_FAILED` | Mismo literal que CA-3, CA-4, CA-6, CA-19 |
 | CA-3 | P-01 alerta general `login-error-generic` | Idéntica a CA-2; sin asociarse al campo correo |
 | CA-4 | P-01 alerta general `login-error-generic` | Idéntica a CA-2 y CA-3; no informa de `pendiente` ni de existencia |
@@ -367,16 +416,16 @@ accesibilidad de MOD-002.
 | CA-6 | P-01 bloque CAPTCHA (estados sin resolver, superado, expirado, no disponible, no carga, alternativa accesible) y `login-error-generic` en `401`; `login-error-captcha-unavailable` en `503` | La verificación definitiva es del servidor; la UI no confía en el estado del widget |
 | CA-7 | P-01 alerta general `login-error-rate-limit` en `429` | Sin revelar existencia/estado ni intentos restantes |
 | CA-8 | Ausencia de opción «recordarme» en P-01; P-01b refleja sesión activa `authenticated: true` | La persistencia de la cookie y la ausencia de caducidad son backend; la UI no ofrece «recordarme» ni muestra caducidad |
-| CA-9 | P-02 control «Cerrar sesión» + estados carga/error/éxito; `login-logged-out` en `/login`; P-01b | Invalidación en servidor, limpieza de cookie y no cierre de otras sesiones son backend; no existe control de «todos los dispositivos» |
+| CA-9 | P-04 página raíz con botón «Cerrar sesión» y estados carga/error/éxito; P-02 control; `login-logged-out` en `/login`; P-01b | Invalidación en servidor, limpieza de cookie y no cierre de otras sesiones son backend; no existe control de «todos los dispositivos» |
 | CA-10 | Sin representación directa en pantalla | La regeneración del identificador es backend (el cliente solo adopta el nuevo `csrfToken`) |
 | CA-11 | P-01 y P-02 envían `X-CSRF-Token`; manejo de `403 CSRF_INVALID` con reintento | La exigencia y rechazo son backend; el atributo `SameSite` de la cookie es backend |
 | CA-12 | Sin representación en pantalla | Registro estructurado de eventos; verificación backend (Fase 6) |
 | CA-13 | P-01 y P-01b enlace `login-forgot-link` → `/forgot-password` siempre visible; P-03 | Sin lógica ni pantalla de recuperación en MOD-002 |
-| CA-14 | Todos los textos de P-01, P-01b y P-02 en es/en; `lang` correcto; control global de idioma | |
+| CA-14 | Todos los textos de P-01, P-01b, P-02 y P-04 (`logout-*`, `login-logged-out`) en es/en; `lang` correcto; control global de idioma | |
 | CA-15 | Sin representación en pantalla | Hash de contraseña; backend/verificación |
 | CA-16 | Sin representación en pantalla | HTTPS/HSTS; backend/infraestructura |
 | CA-17 | Sin representación en pantalla | Pruebas de seguridad OWASP; verificación Fase 6 |
-| CA-18 | P-01b permite continuar cuando `authenticated: true`; P-02 cierra sesión y vuelve a `/login` | La restricción de módulos privados y el rechazo sin sesión son backend/middlewares y de los módulos privados |
+| CA-18 | P-01b permite continuar cuando `authenticated: true`; P-04 exige sesión válida (sin sesión redirige a `/login`); P-02 cierra sesión y vuelve a `/login` | La restricción de módulos privados y el rechazo sin sesión son backend/middlewares y de los módulos privados |
 | CA-19 | P-01 envía el formulario con campos vacíos y muestra `login-error-generic` (mismo literal) | Sin validación por campo distinta; el rechazo definitivo es del servidor |
 
 Criterios sin representación directa en pantalla (backend, seguridad o

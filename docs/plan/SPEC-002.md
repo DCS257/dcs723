@@ -45,7 +45,7 @@ que esa fase comprobará. Las pruebas unitarias de implementación son del
 
 | TASK | Qué | Depende de | Criterios que ayuda a cumplir | Terminado cuando |
 |---|---|---|---|---|
-| TASK-001 | Constantes del módulo en `packages/contracts`: `SESSION_COOKIE_NAME="dcs_session"`, `CSRF_HEADER_NAME="X-CSRF-Token"`, `SESSION_COOKIE_MAX_AGE_SECONDS=34560000`, rutas `/login` y `/forgot-password` y códigos `LOGIN_FAILED`/`CSRF_INVALID`; helpers puros de token (32 bytes `base64url`) y hash SHA-256 | — | SPEC-002 · REQ-008, REQ-010, REQ-016, REQ-021 · CA-13 | El paquete expone constantes y funciones puras tipadas con tests de longitud/alfabeto `base64url`, unicidad y hash SHA-256 determinista; la API y el frontend consumen las constantes sin literales duplicados; `pnpm lint && pnpm typecheck && pnpm test` en verde |
+| TASK-001 | Constantes del módulo en `packages/contracts`: `SESSION_COOKIE_NAME="dcs_session"`, `CSRF_HEADER_NAME="X-CSRF-Token"`, `SESSION_COOKIE_MAX_AGE_SECONDS=34560000`, rutas `/`, `/login` y `/forgot-password` y códigos `LOGIN_FAILED`/`CSRF_INVALID`; helpers puros de token (32 bytes `base64url`) y hash SHA-256 | — | SPEC-002 · REQ-008, REQ-010, REQ-016, REQ-021 · CA-13 | El paquete expone constantes y funciones puras tipadas con tests de longitud/alfabeto `base64url`, unicidad y hash SHA-256 determinista; la API y el frontend consumen las constantes sin literales duplicados; `pnpm lint && pnpm typecheck && pnpm test` en verde |
 | TASK-002 | Migración `<timestamp>_create_sessions.js` con la tabla `sessions`, `UNIQUE` de `token_hash`, FK `user_id`, `CHECK` anónima/autenticada, sin `expires_at` ni índice sobre `user_id` (ADR 0013, 0014) | — | SPEC-002 · REQ-008, REQ-016, REQ-019, REQ-021 · CA-1, CA-8, CA-9, CA-10, CA-11 | Migración `up`/`down` aplicada y revertida 3 veces contra PostgreSQL real; filas de prueba ejercitan `NOT NULL`, `UNIQUE` (`sessions_token_hash_key`), FK `sessions_user_id_fkey` y `sessions_authentication_check` (rechaza usuario sin `authenticated_at` y viceversa); la tabla no tiene `expires_at`; no hay SQL fuera de migraciones/persistencia |
 | TASK-003 | Migración `<timestamp>_create_login_attempts.js` con `login_attempts` e índices de ventana `idx_login_attempts_ip_address_created_at` y `idx_login_attempts_email_created_at_partial` (ADR 0015) | — | SPEC-002 · REQ-009, REQ-015 · CA-7 | Migración `up`/`down` aplicada y revertida 3 veces contra PostgreSQL real; `email` admite `NULL` y conserva literal mayúsculas/espacios; los dos índices existen y están justificados por las consultas de ventana; se documenta la limpieza de filas > 24 h |
 | TASK-004 | Dominio: agregado `Session` (anónima/autenticada), value objects `SessionToken`/`CsrfToken` y errores tipados (`InvalidCredentialsError`, `AccountNotActiveError`, `CsrfTokenInvalidError`, `SessionNotFoundError`, `LoginValidationError`) | TASK-001 | SPEC-002 · REQ-003, REQ-004, REQ-006, REQ-008, REQ-016, REQ-021 · CA-1, CA-5, CA-10, CA-11 | Tests unitarios de invariantes: una sesión nunca es anónima y autenticada a la vez; autenticar regenera `tokenHash` y `csrfToken` y fija `authenticatedAt`; comparación de correo literal (sin `trim` ni `toLowerCase`); errores de dominio sin conocimiento de HTTP; `domain/` no importa Zod, Express, `pg` ni Winston (ESLint) |
@@ -120,7 +120,6 @@ Los tiempos de Google reCAPTCHA se miden aparte de su timeout configurado.
 | Timeout de verificación de CAPTCHA | ≤ 5 s; fail-closed |
 | Consultas por login | ≤ 7, sin N+1 |
 | Frontend (tras Puerta 3b) | chunk de la ruta ≤ 150 KB gzip; LCP ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms en Lighthouse móvil; interacción de formulario ≤ 100 ms |
-| Entorno de CI (NAS) | Se aplica el criterio de gobernanza B.2 (piloto MOD-001): los presupuestos wall-clock se verifican en el entorno local de referencia, en CI se miden y reportan, y bloquean los controles deterministas (consultas por login, presupuestos con hasher rápido); sujeto a confirmación en la Puerta 3a |
 
 ## Presupuestos de accesibilidad
 
@@ -145,10 +144,11 @@ verifica en Fase 6 y en la revisión de conformidad de la Puerta 3b.
 La Puerta 3b está **pendiente** para MOD-002. Cuando el propietario apruebe el
 UX/UI tras revisión de conformidad del `designer`, se añadirán a este plan las
 `TASK` de interfaz (pantalla `/login`, estados, servicio de API con CSRF,
-widget reCAPTCHA, enlace a `/forgot-password`, i18n es/en y pruebas de
-conformidad visual/accesibilidad) con sus criterios de terminado, y se
-aprobarán y publicarán con la Puerta 4. Este plan no decide pantallas ni textos
-de interfaz.
+widget reCAPTCHA, enlace a `/forgot-password`, página raíz `/` autenticada
+mínima y provisional con botón de logout —sin implementar módulos privados—,
+i18n es/en y pruebas de conformidad visual/accesibilidad) con sus criterios de
+terminado, y se aprobarán y publicarán con la Puerta 4. Este plan no decide
+pantallas ni textos de interfaz.
 
 ## Prerrequisitos
 
