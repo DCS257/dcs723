@@ -3,7 +3,9 @@ export type DomainErrorCode =
   | "CONFLICT"
   | "VALIDATION_ERROR"
   | "SERVICE_UNAVAILABLE"
-  | "TOO_MANY_REQUESTS";
+  | "TOO_MANY_REQUESTS"
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN";
 
 /**
  * Error de dominio con un código semántico. No conoce HTTP: el mapeo a

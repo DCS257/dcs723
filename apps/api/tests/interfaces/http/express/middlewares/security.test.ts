@@ -89,7 +89,8 @@ describe("transporte seguro y cabeceras", () => {
     expect(allowed.headers["access-control-allow-origin"]).toBe(
       "https://app.example.test",
     );
-    expect(allowed.headers["access-control-allow-credentials"]).toBeUndefined();
+    // La cookie de sesión viaja con credenciales desde el origen permitido.
+    expect(allowed.headers["access-control-allow-credentials"]).toBe("true");
 
     const rejected = await request(app)
       .get("/api/v1/health")

@@ -1,5 +1,11 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 
+import {
+  FRONTEND_LOGIN_ROUTE,
+  FRONTEND_ROOT_ROUTE,
+} from "@dcs723/contracts/registration-validation";
+
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { I18nProvider, useI18n } from "./i18n/LanguageContext";
 import "./styles/app.css";
 
@@ -14,8 +20,13 @@ const ConfirmEmailPage = lazy(() =>
   })),
 );
 const LoginPage = lazy(() =>
-  import("./features/registration/pages/LoginPage").then((module) => ({
+  import("./features/login/pages/LoginPage").then((module) => ({
     default: module.LoginPage,
+  })),
+);
+const RootPage = lazy(() =>
+  import("./features/login/pages/RootPage").then((module) => ({
+    default: module.RootPage,
   })),
 );
 
@@ -45,8 +56,10 @@ const Routes = () => {
   let page = <RegisterPage />;
   if (path === "/confirm-email") {
     page = <ConfirmEmailPage />;
-  } else if (path === "/login") {
+  } else if (path === FRONTEND_LOGIN_ROUTE) {
     page = <LoginPage />;
+  } else if (path === FRONTEND_ROOT_ROUTE) {
+    page = <RootPage />;
   }
 
   return <Suspense fallback={<RouteLoading />}>{page}</Suspense>;
@@ -54,6 +67,7 @@ const Routes = () => {
 
 export const App = () => (
   <I18nProvider>
+    <LanguageSwitcher />
     <Routes />
   </I18nProvider>
 );

@@ -10,6 +10,12 @@ import {
   EmailDeliveryFailedError,
   RateLimitExceededError,
 } from "../../../../application/errors/registration-errors.js";
+import {
+  CsrfTokenInvalidError,
+  InvalidCredentialsError,
+  LoginRateLimitExceededError,
+  SessionNotFoundError,
+} from "../../../../application/errors/auth-errors.js";
 import { AppError } from "../errors/app-error.js";
 
 const HTTP_STATUS_BY_DOMAIN_CODE: Record<DomainErrorCode, number> = {
@@ -18,6 +24,8 @@ const HTTP_STATUS_BY_DOMAIN_CODE: Record<DomainErrorCode, number> = {
   VALIDATION_ERROR: 422,
   SERVICE_UNAVAILABLE: 503,
   TOO_MANY_REQUESTS: 429,
+  UNAUTHENTICATED: 401,
+  FORBIDDEN: 403,
 };
 
 const isJsonParseError = (error: unknown): boolean =>
@@ -52,6 +60,29 @@ export const toAppError = (error: unknown): AppError => {
       [],
       true,
     );
+  }
+
+  if (error instanceof CsrfTokenInvalidError) {
+    return new AppError(403, "CSRF_INVALID", "La petición no es válida");
+  }
+
+  if (error instanceof LoginRateLimitExceededError) {
+    return new AppError(
+      429,
+      "RATE_LIMIT_EXCEEDED",
+      error.message,
+      [],
+      true,
+      { "Retry-After": String(error.retryAfterSeconds) },
+    );
+  }
+
+  if (error instanceof InvalidCredentialsError) {
+    return new AppError(401, "LOGIN_FAILED", "No se pudo iniciar sesión");
+  }
+
+  if (error instanceof SessionNotFoundError) {
+    return new AppError(401, "UNAUTHENTICATED", error.message);
   }
 
   if (error instanceof RegistrationValidationError) {

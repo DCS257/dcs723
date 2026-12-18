@@ -63,6 +63,15 @@ export class PgUserRepository implements UserRepository {
     return row === undefined ? null : mapRow(row);
   }
 
+  async findById(id: string): Promise<User | null> {
+    const result = await this.pool.query<UserRow>(
+      `SELECT ${USER_COLUMNS} FROM users WHERE id = $1`,
+      [id],
+    );
+    const row = result.rows[0];
+    return row === undefined ? null : mapRow(row);
+  }
+
   async findByConfirmationTokenHash(tokenHash: string): Promise<User | null> {
     const result = await this.pool.query<UserRow>(
       `SELECT ${USER_COLUMNS} FROM users WHERE confirmation_token_hash = $1`,

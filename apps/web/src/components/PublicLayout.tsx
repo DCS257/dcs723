@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { FRONTEND_ROOT_ROUTE } from "@dcs723/contracts/registration-validation";
+
 import { useI18n } from "../i18n/LanguageContext";
 
 interface PublicLayoutProps {
@@ -11,7 +13,11 @@ const BrandPanel = () => {
   const { t } = useI18n();
   return (
     <aside className="brand" aria-label="DCSTrader">
-      <a className="wordmark" href="/" aria-label={t("wordmark-aria")}>
+      <a
+        className="wordmark"
+        href={FRONTEND_ROOT_ROUTE}
+        aria-label={t("wordmark-aria")}
+      >
         <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
           <rect x="1" y="1" width="24" height="24" rx="6" fill="var(--accent)" />
           <path
