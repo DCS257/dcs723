@@ -261,25 +261,25 @@ Procesos cubiertos:
 
 - US-001: Como usuario con cuenta activa, quiero iniciar sesión con mi correo
   electrónico y contraseña para acceder a la plataforma.
-  - Spec: SPEC-002 · Criterios: CA-1 · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-1 · Taiga `ref`: #30.
 - US-002: Como usuario, quiero que el acceso exija superar un CAPTCHA para que
   los intentos no puedan automatizarse.
-  - Spec: SPEC-002 · Criterios: CA-6 · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-6 · Taiga `ref`: #31.
 - US-003: Como usuario, quiero ver un mensaje claro que no revele si una cuenta
   existe cuando mis credenciales o el CAPTCHA no son válidos, para corregir mi
   acceso.
-  - Spec: SPEC-002 · Criterios: CA-2, CA-3, CA-4, CA-6, CA-19 · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-2, CA-3, CA-4, CA-6, CA-19 · Taiga `ref`: #32.
 - US-004: Como usuario, quiero que la plataforma limite los intentos de acceso
   para que nadie pueda probar contraseñas de forma masiva.
-  - Spec: SPEC-002 · Criterios: CA-7 · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-7 · Taiga `ref`: #33.
 - US-005: Como usuario, quiero llegar desde la página de Login a la recuperación
   de mi contraseña cuando no la recuerdo.
-  - Spec: SPEC-002 · Criterios: CA-13 · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-13 · Taiga `ref`: #34.
 - US-006: Como usuario, quiero usar el módulo de Login en español o en inglés.
-  - Spec: SPEC-002 · Criterios: CA-14 · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-14 · Taiga `ref`: #35.
 - US-007: Como usuario autenticado, quiero cerrar mi sesión para que deje de ser
   válida al terminar.
-  - Spec: SPEC-002 · Criterios: CA-9 · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-9 · Taiga `ref`: #36.
 
 ## Reglas de negocio
 
@@ -331,9 +331,26 @@ de un módulo están también allí.
 
 ## Publicación
 
-- **Aprobado por:** pendiente (Puerta 4) · **Fecha:** pendiente
-- **Estado de idempotencia:** pendiente
-- **Historias y tareas:** pendiente
+- **Aprobado por:** dcs · **Fecha:** 2026-12-18 (Puerta 4)
+- **Estado de idempotencia:** `.taiga/state.json`
+- **Historias y tareas:** `US-001` → #30 · `US-002` → #31 · `US-003` → #32 · `US-004` → #33 · `US-005` → #34 · `US-006` → #35 · `US-007` → #36 · `TASK-001` → #37 · `TASK-002` → #38 · `TASK-003` → #39 · `TASK-004` → #40 · `TASK-005` → #41 · `TASK-006` → #42 · `TASK-007` → #43 · `TASK-008` → #44 · `TASK-009` → #45 · `TASK-010` → #46 · `TASK-011` → #47 · `TASK-012` → #48 · `TASK-013` → #49 · `TASK-014` → #50 · `TASK-015` → #51 · `TASK-016` → #52 · `TASK-017` → #53 · `TASK-018` → #54 · `TASK-019` → #55 · `TASK-020` → #56 · `TASK-021` → #57 · `TASK-022` → #58 · `TASK-023` → #59 · `TASK-024` → #60 · `TASK-025` → #61 · `TASK-026` → #62
+
+### Paquete publicado (verificado)
+
+Historias (7): US-001 → #30, US-002 → #31, US-003 → #32, US-004 → #33, US-005 → #34, US-006 → #35, US-007 → #36.
+
+Tareas (26) y su historia padre:
+
+- US-001: TASK-001 → #37, TASK-002 → #38, TASK-004 → #40, TASK-005 → #41, TASK-006 → #42, TASK-008 → #44, TASK-010 → #46, TASK-011 → #47, TASK-012 → #48, TASK-013 → #49, TASK-014 → #50, TASK-015 → #51, TASK-016 → #52, TASK-017 → #53, TASK-021 → #57, TASK-024 → #60, TASK-026 → #62
+- US-002: TASK-020 → #56
+- US-003: TASK-018 → #54
+- US-004: TASK-003 → #39, TASK-009 → #45
+- US-005: TASK-025 → #61
+- US-006: TASK-019 → #55
+- US-007: TASK-007 → #43, TASK-022 → #58, TASK-023 → #59
+
+Todos los 33 elementos quedaron publicados, asignados a `dcs` (id 6) y
+verificados releyendo (`pnpm taiga:sync list --spec SPEC-002` y `assign --all`).
 
 ## Preguntas abiertas
 
