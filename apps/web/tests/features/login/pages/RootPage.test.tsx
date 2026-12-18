@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -119,5 +122,36 @@ describe("P-04 RootPage (TASK-023)", () => {
   it("se muestra en inglés", async () => {
     renderRoot(createService(), vi.fn(), "en");
     expect(await screen.findByRole("button", { name: "Log out" })).toBeInTheDocument();
+  });
+
+  it("reserva espacio sobre el botón de logout para el selector global fijo (escritorio y 320 px)", () => {
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), "src/styles/app.css"),
+      "utf8",
+    );
+    const switcherTop = Number(
+      /\.language-switcher\s*\{[^}]*top:\s*(\d+)px/.exec(css)?.[1] ?? "0",
+    );
+    const buttonHeight = Number(
+      /\.language-button\s*\{[^}]*min-height:\s*(\d+)px/.exec(css)?.[1] ?? "0",
+    );
+    expect(switcherTop).toBeGreaterThan(0);
+    expect(buttonHeight).toBeGreaterThanOrEqual(44);
+    const minPaddingTop = switcherTop + buttonHeight;
+
+    const baseRootStage = /\.root-stage\s*\{[^}]*padding:\s*(\d+)px 24px 24px/.exec(
+      css,
+    );
+    expect(Number(baseRootStage?.[1] ?? "0")).toBeGreaterThanOrEqual(minPaddingTop);
+
+    const mobileBlock = css.slice(css.indexOf("@media (max-width: 420px)"));
+    const mobileRootStage = /\.root-stage\s*\{[^}]*padding:\s*(\d+)px 16px 16px/.exec(
+      mobileBlock,
+    );
+    expect(Number(mobileRootStage?.[1] ?? "0")).toBeGreaterThanOrEqual(
+      minPaddingTop,
+    );
+    expect(css).not.toMatch(/outline\s*:\s*none/);
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });
