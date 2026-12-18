@@ -1,17 +1,14 @@
 # SPEC-002 — Login de usuario
 
 - **Módulo:** MOD-002
-- **Estado:** Borrador
-- **Aprobada por:** pendiente (Puerta 2) · **Fecha:** pendiente
+- **Estado:** Aprobada
+- **Aprobada por:** dcs · **Fecha:** 2026-12-18
 - **Tipo:** Funcionalidad
 
 > Ediciones OWASP vigentes consultadas el **2026-12-18**: OWASP Top
 > 10:**2025** (web) y OWASP API Security Top 10:**2023** (API). La edición no
 > se congela (R-12). Fuente funcional: `docs/requirements/MOD-002-login.md`
 > (MOD-002, aprobada en Puerta 1 por dcs, 2026-12-18).
->
-> La Puerta 2 está **pendiente**: esta especificación no tiene aprobación ni
-> fecha de aprobación registradas.
 
 ## Contexto
 

@@ -3,7 +3,7 @@
 - **Identificador:** MOD-002
 - **Origen:** `docs/inputs/requirements-specification-v0-6.md`, §2.2 «Módulo de Login» (y §1 «Información del proyecto» para contexto; §3.1 «Requisitos transversales de seguridad» para seguridad)
 - **Aprobado por:** dcs · **Fecha:** 2026-12-18
-- **Specs:** pendiente
+- **Specs:** SPEC-002
 
 > Nota de ediciones OWASP: categorías citadas según **OWASP Top 10:2025** (web) y
 > **OWASP API Security Top 10:2023** (API), ediciones vigentes consultadas el
@@ -261,25 +261,25 @@ Procesos cubiertos:
 
 - US-001: Como usuario con cuenta activa, quiero iniciar sesión con mi correo
   electrónico y contraseña para acceder a la plataforma.
-  - Spec: pendiente · Criterios: pendientes · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-1 · Taiga `ref`: pendiente.
 - US-002: Como usuario, quiero que el acceso exija superar un CAPTCHA para que
   los intentos no puedan automatizarse.
-  - Spec: pendiente · Criterios: pendientes · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-6 · Taiga `ref`: pendiente.
 - US-003: Como usuario, quiero ver un mensaje claro que no revele si una cuenta
   existe cuando mis credenciales o el CAPTCHA no son válidos, para corregir mi
   acceso.
-  - Spec: pendiente · Criterios: pendientes · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-2, CA-3, CA-4, CA-6, CA-19 · Taiga `ref`: pendiente.
 - US-004: Como usuario, quiero que la plataforma limite los intentos de acceso
   para que nadie pueda probar contraseñas de forma masiva.
-  - Spec: pendiente · Criterios: pendientes · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-7 · Taiga `ref`: pendiente.
 - US-005: Como usuario, quiero llegar desde la página de Login a la recuperación
   de mi contraseña cuando no la recuerdo.
-  - Spec: pendiente · Criterios: pendientes · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-13 · Taiga `ref`: pendiente.
 - US-006: Como usuario, quiero usar el módulo de Login en español o en inglés.
-  - Spec: pendiente · Criterios: pendientes · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-14 · Taiga `ref`: pendiente.
 - US-007: Como usuario autenticado, quiero cerrar mi sesión para que deje de ser
   válida al terminar.
-  - Spec: pendiente · Criterios: pendientes · Taiga `ref`: pendiente.
+  - Spec: SPEC-002 · Criterios: CA-9 · Taiga `ref`: pendiente.
 
 ## Reglas de negocio
 
