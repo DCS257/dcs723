@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCSTrader — C-01 Correo de confirmación (es / en)</title>
+<style>
+  :root {
+    --ink: #221c35;
+    --muted: #5b5470;
+    --paper: #f1eef9;
+    --surface: #ffffff;
+    --border: #837c97;
+    --border-soft: #ddd6ea;
+    --brand-panel: #241a4d;
+    --brand-text: #f2eeff;
+    --brand-muted: #c3b9e6;
+    --accent: #f2a65a;
+    --primary: #3b2e8c;
+    --primary-hover: #2e2470;
+    --on-primary: #ffffff;
+    --focus: #0b5fff;
+    --step-ring: rgba(230,241,245,.35);
+    --radius: 10px;
+    --font-display: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+    --font-ui: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--font-ui); color: var(--ink); background: var(--paper); font-size: 16.5px; line-height: 1.5; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 28px 56px; }
+  .page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+  .wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .wordmark svg { display: block; }
+  .meta { color: var(--muted); font-size: 13px; text-align: right; }
+  .meta code { font-size: 12.5px; }
+  .emails { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .email-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); overflow: hidden; }
+  .email-head { background: var(--brand-panel); color: var(--brand-text); padding: 16px 22px; }
+  .email-head .badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  .email-head h2 { font-family: var(--font-display); font-size: 18px; margin: 0; font-weight: 700; }
+  .email-body { padding: 22px 24px 24px; }
+  .field-line { margin: 0 0 14px; font-size: 14px; }
+  .field-line strong { display: inline-block; min-width: 92px; color: var(--muted); font-weight: 600; }
+  .subject { color: var(--ink); font-weight: 600; }
+  .mail-content { border-top: 1px solid var(--border-soft); margin-top: 6px; padding-top: 18px; }
+  .mail-content p { margin: 0 0 12px; font-size: 15.5px; }
+  .mail-content .link-url { color: var(--primary); word-break: break-all; font-size: 14px; }
+  .mail-cta {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 20px;
+    margin: 4px 0 16px; background: var(--primary); color: var(--on-primary); border-radius: var(--radius);
+    font-weight: 600; text-decoration: none; font-size: 15px;
+  }
+  .mail-cta:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .mail-no-password { color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--border-soft); padding-top: 12px; }
+  .note { margin-top: 20px; font-size: 13px; color: var(--muted); }
+  .note code { font-size: 12.5px; }
+  @media (max-width: 860px) { .emails { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .wrap { padding: 22px 14px 40px; } .page-head { flex-direction: column; align-items: flex-start; } .meta { text-align: left; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <a class="wordmark" href="/" aria-label="DCSTrader, inicio">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect x="1" y="1" width="24" height="24" rx="6" fill="var(--accent)"/>
+        <path d="M6 17l4-5 3.5 2.5L19 8" fill="none" stroke="var(--brand-panel)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="19" cy="8" r="2.1" fill="var(--brand-panel)"/>
+      </svg>
+      DCSTrader
+    </a>
+    <div class="meta">
+      C-01 · Correo de confirmación · Plantilla saliente, no es pantalla web<br>
+      <code>confirmationUrl = &lt;APP_PUBLIC_URL sin barra final&gt;/confirm-email?token=&lt;token URL-encoded&gt;</code>
+    </div>
+  </header>
+
+  <main class="emails">
+    <article class="email-card" lang="es" aria-labelledby="es-title">
+      <header class="email-head">
+        <span class="badge">Plantilla es</span>
+        <h2 id="es-title">Correo de confirmación (español)</h2>
+      </header>
+      <div class="email-body">
+        <p class="field-line"><strong>Asunto</strong> <span class="subject">Confirma tu correo en DCSTrader</span></p>
+        <div class="mail-content">
+          <p>Hola:</p>
+          <p>Has creado una cuenta en DCSTrader con este correo. Para activarla, abre este enlace:</p>
+          <p class="link-url"><a href="/confirm-email?token=token-de-ejemplo">https://app.dcstrader.example/confirm-email?token=token-de-ejemplo</a></p>
+          <a class="mail-cta" href="/confirm-email?token=token-de-ejemplo">Confirmar mi correo</a>
+          <p>El enlace no caduca y solo puede usarse una vez. Si no has solicitado esta cuenta, ignora este correo.</p>
+          <p class="mail-no-password">Por seguridad, este correo nunca incluye tu contraseña.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="email-card" lang="en" aria-labelledby="en-title">
+      <header class="email-head">
+        <span class="badge">Template en</span>
+        <h2 id="en-title">Confirmation email (English)</h2>
+      </header>
+      <div class="email-body">
+        <p class="field-line"><strong>Subject</strong> <span class="subject">Confirm your email on DCSTrader</span></p>
+        <div class="mail-content">
+          <p>Hello,</p>
+          <p>You have created a DCSTrader account with this email address. To activate it, open this link:</p>
+          <p class="link-url"><a href="/confirm-email?token=sample-token">https://app.dcstrader.example/confirm-email?token=sample-token</a></p>
+          <a class="mail-cta" href="/confirm-email?token=sample-token">Confirm my email</a>
+          <p>The link does not expire and can only be used once. If you did not request this account, ignore this email.</p>
+          <p class="mail-no-password">For your security, this email never includes your password.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <p class="note">El enlace mostrado usa un dominio de ejemplo; el valor real se compone con <code>&lt;APP_PUBLIC_URL sin barra final&gt;/confirm-email?token=&lt;token URL-encoded&gt;</code>. El cuerpo literal del correo incluye <code>{{confirmationUrl}}</code> y el idioma se elige con el campo obligatorio <code>language</code> (<code>es</code> o <code>en</code>) del registro.</p>
+</div>
+</body>
+</html>

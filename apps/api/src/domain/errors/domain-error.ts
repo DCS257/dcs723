@@ -1,4 +1,9 @@
-export type DomainErrorCode = "NOT_FOUND" | "CONFLICT" | "VALIDATION_ERROR";
+export type DomainErrorCode =
+  | "NOT_FOUND"
+  | "CONFLICT"
+  | "VALIDATION_ERROR"
+  | "SERVICE_UNAVAILABLE"
+  | "TOO_MANY_REQUESTS";
 
 /**
  * Error de dominio con un código semántico. No conoce HTTP: el mapeo a

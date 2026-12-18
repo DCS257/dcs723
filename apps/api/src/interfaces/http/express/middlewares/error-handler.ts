@@ -43,6 +43,10 @@ export const createErrorHandler =
       log.warn("Error de cliente", { err: serializeError(appError) });
     }
 
+    for (const [name, value] of Object.entries(appError.headers)) {
+      res.setHeader(name, value);
+    }
+
     res.status(appError.statusCode).json({
       error: {
         code: appError.code,

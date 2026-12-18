@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCSTrader — P-02 Confirmación de correo (/confirm-email)</title>
+<style>
+  :root {
+    --ink: #221c35;
+    --muted: #5b5470;
+    --paper: #f1eef9;
+    --surface: #ffffff;
+    --border: #837c97;
+    --border-soft: #ddd6ea;
+    --brand-panel: #241a4d;
+    --brand-text: #f2eeff;
+    --brand-muted: #c3b9e6;
+    --accent: #f2a65a;
+    --primary: #3b2e8c;
+    --primary-hover: #2e2470;
+    --on-primary: #ffffff;
+    --focus: #0b5fff;
+    --error: #b42318;
+    --error-bg: #fdecea;
+    --captcha-text: #5b6670;
+    --captcha-text-strong: #3d4852;
+    --step-ring: rgba(230,241,245,.35);
+    --brand-glow: radial-gradient(circle, rgba(242,166,90,.22), transparent 68%);
+    --chart-grid: rgba(230,241,245,.12);
+    --radius: 10px;
+    --radius-captcha: 6px;
+    --font-display: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+    --font-ui: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-ui); color: var(--ink); background: var(--paper);
+    font-size: 16.5px; line-height: 1.5; min-height: 100vh;
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .review-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--brand-panel); color: var(--brand-text);
+    padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+    border-bottom: 1px solid var(--step-ring);
+  }
+  .review-bar .rb-label { font-size: 13px; color: var(--brand-muted); display: inline-flex; align-items: center; gap: 8px; }
+  .review-bar select {
+    min-height: 44px; padding: 8px 34px 8px 10px; border-radius: var(--radius-captcha);
+    border: 1px solid var(--step-ring); background: var(--surface); color: var(--ink);
+    font: inherit; font-size: 13.5px;
+      }
+  .lang-group { display: inline-flex; gap: 6px; }
+  .lang-btn {
+    min-height: 44px; min-width: 44px; padding: 8px 12px;
+    background: transparent; color: var(--brand-text);
+    border: 1px solid var(--step-ring); border-radius: var(--radius-captcha);
+    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  }
+  .lang-btn[aria-pressed="true"] { background: var(--accent); color: var(--brand-panel); border-color: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: minmax(300px, 38%) 1fr; min-height: calc(100vh - 64px); }
+  .brand {
+    background: var(--brand-panel); color: var(--brand-text);
+    padding: 40px 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+    position: relative; overflow: hidden;
+  }
+  .brand::after {
+    content: ""; position: absolute; inset: auto -120px -140px auto;
+    width: 340px; height: 340px; border-radius: 50%; background: var(--brand-glow); pointer-events: none;
+  }
+  .wordmark {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+    font-weight: 700; letter-spacing: .02em; font-size: 18px;
+    color: var(--brand-text); text-decoration: none; align-self: flex-start;
+  }
+  .wordmark svg { display: block; flex: none; }
+  .brand-visual { position: relative; z-index: 1; width: 100%; max-width: 380px; margin: auto 0; }
+  .brand-visual svg { width: 100%; height: auto; display: block; }
+
+  .content-side { display: flex; align-items: flex-start; justify-content: center; padding: 40px 40px 52px; }
+  .panel { width: 100%; max-width: 500px; background: var(--surface); border: 1px solid var(--border-soft); border-top: 5px solid var(--primary); border-radius: var(--radius); padding: 28px 28px 30px; }
+  .panel h1 {
+    font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.18;
+    letter-spacing: -0.02em; margin: 0 0 12px;
+  }
+  .panel h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .panel p { margin: 0 0 14px; color: var(--ink); font-size: 15.5px; }
+  .panel .resend-note { color: var(--muted); font-size: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+  .btn, .btn-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 50px; padding: 10px 22px; border: 0; border-radius: var(--radius);
+    background: var(--primary); color: var(--on-primary);
+    font: inherit; font-size: 15.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  .btn:hover:not(:disabled), .btn-link:hover { background: var(--primary-hover); }
+  .btn:disabled { background: var(--muted); cursor: default; }
+  .btn-secondary {
+    background: transparent; color: var(--primary); border: 1px solid var(--primary);
+    min-height: 44px; padding: 8px 16px;
+  }
+  .btn-secondary:hover { background: var(--paper); }
+  .btn:focus-visible, .btn-link:focus-visible, a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+  .alert {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--error-bg); border: 1px solid var(--error); border-radius: var(--radius);
+    padding: 12px 14px; margin: 0 0 16px; color: var(--error); font-size: 14px; font-weight: 600;
+  }
+  .alert[hidden] { display: none; }
+  .err-icon {
+    flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%;
+    background: var(--error); color: var(--on-primary);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 12px; font-weight: 700; line-height: 1;
+  }
+  .inline-login { color: var(--primary); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    .brand { padding: 22px 28px; gap: 12px; flex-direction: row; align-items: center; justify-content: space-between; }
+    .brand::after { display: none; }
+    .brand-visual { max-width: 170px; margin: 0; }
+    .content-side { padding: 28px 24px 44px; }
+  }
+  @media (max-width: 420px) {
+    .content-side { padding: 24px 16px 40px; }
+    .panel { padding: 22px 18px 24px; }
+    .panel h1 { font-size: 26px; }
+    .brand-visual { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="review-bar" role="region" aria-label="Controles de revisión del prototipo">
+  <label class="rb-label" for="state-select" data-i18n="review-state-label">Vista de revisión · Estado:</label>
+  <select id="state-select"></select>
+  <span class="rb-label" data-i18n="review-lang-label">Idioma de interfaz:</span>
+  <span class="lang-group" role="group" aria-label="Idioma de interfaz">
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="true">Español</button>
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+  </span>
+</div>
+
+<div class="layout">
+  <aside class="brand" aria-label="DCSTrader">
+    <a class="wordmark" href="/" aria-label="DCSTrader, inicio">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect x="1" y="1" width="24" height="24" rx="6" fill="var(--accent)"/>
+        <path d="M6 17l4-5 3.5 2.5L19 8" fill="none" stroke="var(--brand-panel)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="19" cy="8" r="2.1" fill="var(--brand-panel)"/>
+      </svg>
+      DCSTrader
+    </a>
+    <div class="brand-visual">
+      <svg viewBox="0 0 380 150" role="img" aria-label="Ilustración decorativa de una curva de rendimiento en ascenso">
+        <g stroke="var(--chart-grid)" stroke-width="1">
+          <line x1="0" y1="30" x2="380" y2="30"/>
+          <line x1="0" y1="75" x2="380" y2="75"/>
+          <line x1="0" y1="120" x2="380" y2="120"/>
+        </g>
+        <path d="M0 122 L48 108 L96 116 L144 84 L196 94 L244 60 L292 70 L340 34 L380 22 L380 150 L0 150 Z" fill="var(--accent)" fill-opacity="0.16"/>
+        <path d="M0 122 L48 108 L96 116 L144 84 L196 94 L244 60 L292 70 L340 34 L380 22" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g fill="var(--brand-panel)" stroke="var(--accent)" stroke-width="2">
+          <circle cx="144" cy="84" r="4"/>
+          <circle cx="244" cy="60" r="4"/>
+          <circle cx="340" cy="34" r="4"/>
+        </g>
+      </svg>
+    </div>
+  </aside>
+
+  <main class="content-side">
+    <section class="panel" aria-labelledby="conf-heading">
+      <div id="alert-box" class="alert" role="alert" hidden>
+        <span class="err-icon" aria-hidden="true">!</span>
+        <span id="alert-text"></span>
+      </div>
+
+      <div id="token-view">
+        <h1 id="conf-heading" tabindex="-1"></h1>
+        <p id="conf-body"></p>
+        <p id="conf-note" class="resend-note" hidden></p>
+        <div class="actions" id="conf-actions">
+          <button type="button" class="btn" id="confirm-btn"></button>
+        </div>
+      </div>
+
+      <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var S = {
+    es: {
+      "review-state-label": "Vista de revisión · Estado:",
+      "review-lang-label": "Idioma de interfaz:",
+      "page-title": "DCSTrader — P-02 Confirmación de correo (/confirm-email)",
+      "wordmark-aria": "DCSTrader, inicio",
+      "illustration-aria": "Ilustración decorativa de una curva de rendimiento en ascenso",
+      "conf-title": "Confirmación de correo",
+      "conf-intro": "Pulsa el botón para confirmar tu correo y activar tu cuenta.",
+      "conf-submit": "Confirmar mi correo",
+      "conf-loading": "Confirmando tu correo…",
+      "conf-success-title": "Correo confirmado",
+      "conf-success-body": "Tu cuenta está activa. Inicia sesión para continuar.",
+      "conf-success-login": "Ir a iniciar sesión",
+      "conf-already-used-title": "Enlace ya utilizado",
+      "conf-already-used-body": "El enlace de confirmación ya fue utilizado. Si ya confirmaste tu cuenta, inicia sesión.",
+      "conf-invalid-title": "Enlace no válido",
+      "conf-invalid-body": "El enlace de confirmación no es válido.",
+      "conf-no-resend": "No es posible solicitar un nuevo correo de confirmación.",
+      "conf-retry": "Reintentar",
+      "reg-login-link": "Inicia sesión",
+      "err-network": "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+      "err-generic": "Ha ocurrido un error inesperado. Inténtalo de nuevo más tarde.",
+      "states": {
+        "initial-token": "Inicial con token en la URL",
+        "no-token": "Sin token / token malformado en la URL",
+        "loading": "Carga",
+        "success": "Éxito (enlace a /login)",
+        "already-used": "Enlace ya utilizado (409)",
+        "invalid": "Enlace no válido (404)",
+        "error-network": "Error de red con reintento",
+        "error-generic": "Error 400 / 500 con reintento"
+      }
+    },
+    en: {
+      "review-state-label": "Review view · State:",
+      "review-lang-label": "Interface language:",
+      "page-title": "DCSTrader — P-02 Email confirmation (/confirm-email)",
+      "wordmark-aria": "DCSTrader, home",
+      "illustration-aria": "Decorative illustration of a rising performance curve",
+      "conf-title": "Email confirmation",
+      "conf-intro": "Select the button to confirm your email and activate your account.",
+      "conf-submit": "Confirm my email",
+      "conf-loading": "Confirming your email…",
+      "conf-success-title": "Email confirmed",
+      "conf-success-body": "Your account is active. Log in to continue.",
+      "conf-success-login": "Go to log in",
+      "conf-already-used-title": "Link already used",
+      "conf-already-used-body": "The confirmation link has already been used. If you already confirmed your account, log in.",
+      "conf-invalid-title": "Invalid link",
+      "conf-invalid-body": "The confirmation link is not valid.",
+      "conf-no-resend": "A new confirmation email cannot be requested.",
+      "conf-retry": "Try again",
+      "reg-login-link": "Log in",
+      "err-network": "Could not connect to the server. Check your connection and try again.",
+      "err-generic": "An unexpected error occurred. Please try again later.",
+      "states": {
+        "initial-token": "Initial with token in URL",
+        "no-token": "No token / malformed token in URL",
+        "loading": "Loading",
+        "success": "Success (link to /login)",
+        "already-used": "Link already used (409)",
+        "invalid": "Invalid link (404)",
+        "error-network": "Network error with retry",
+        "error-generic": "400 / 500 error with retry"
+      }
+    }
+  };
+
+  var STATE_ORDER = ["initial-token","no-token","loading","success","already-used","invalid","error-network","error-generic"];
+  var lang = "es";
+  var state = "initial-token";
+  var timer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var heading = $("conf-heading"), body = $("conf-body"), note = $("conf-note");
+  var actions = $("conf-actions"), alertBox = $("alert-box"), alertText = $("alert-text");
+  var live = $("live-status"), stateSelect = $("state-select");
+
+  function t(key) { return S[lang][key] || key; }
+
+  function buildOptions() {
+    stateSelect.innerHTML = "";
+    STATE_ORDER.forEach(function (name) {
+      var opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = S[lang].states[name];
+      stateSelect.appendChild(opt);
+    });
+    stateSelect.value = state;
+  }
+
+  function actionLink(href, text, secondary) {
+    var a = document.createElement("a");
+    a.className = secondary ? "btn btn-secondary" : "btn btn-link";
+    a.href = href;
+    a.textContent = text;
+    return a;
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    document.title = t("page-title");
+    document.querySelector(".wordmark").setAttribute("aria-label", t("wordmark-aria"));
+    var illus = document.querySelector(".brand-visual svg");
+    if (illus) illus.setAttribute("aria-label", t("illustration-aria"));
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelector(".review-bar").setAttribute("aria-label", lang === "es" ? "Controles de revisión del prototipo" : "Prototype review controls");
+    document.querySelector(".lang-group").setAttribute("aria-label", t("review-lang-label"));
+    document.querySelectorAll(".lang-btn").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === lang));
+    });
+    STATE_ORDER.forEach(function (name, i) {
+      if (stateSelect.options[i]) stateSelect.options[i].textContent = S[lang].states[name];
+    });
+    stateSelect.value = state;
+
+    alertBox.hidden = true;
+    alertText.textContent = "";
+    note.hidden = true;
+    note.textContent = "";
+    actions.innerHTML = "";
+    heading.setAttribute("role", "heading");
+    heading.setAttribute("aria-level", "1");
+    heading.setAttribute("tabindex", "-1");
+    live.textContent = "";
+
+    switch (state) {
+      case "initial-token":
+        heading.textContent = t("conf-title");
+        body.textContent = t("conf-intro");
+        body.hidden = false;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn";
+        btn.textContent = t("conf-submit");
+        btn.addEventListener("click", function () { apply("loading", true); if (timer) clearTimeout(timer); timer = window.setTimeout(function () { timer = null; apply("success", true); }, 800); });
+        actions.appendChild(btn);
+        break;
+      case "no-token":
+      case "invalid":
+        heading.textContent = t("conf-invalid-title");
+        body.textContent = t("conf-invalid-body");
+        body.hidden = false;
+        note.hidden = false;
+        note.textContent = t("conf-no-resend");
+        actions.appendChild(actionLink("/login", t("reg-login-link"), true));
+        break;
+      case "loading":
+        heading.textContent = t("conf-title");
+        body.textContent = t("conf-loading");
+        body.hidden = false;
+        var loadingBtn = document.createElement("button");
+        loadingBtn.type = "button";
+        loadingBtn.className = "btn";
+        loadingBtn.disabled = true;
+        loadingBtn.textContent = t("conf-loading");
+        actions.appendChild(loadingBtn);
+        live.textContent = t("conf-loading");
+        break;
+      case "success":
+        heading.textContent = t("conf-success-title");
+        body.textContent = t("conf-success-body");
+        body.hidden = false;
+        actions.appendChild(actionLink("/login", t("conf-success-login"), false));
+        break;
+      case "already-used":
+        heading.textContent = t("conf-already-used-title");
+        body.textContent = t("conf-already-used-body");
+        body.hidden = false;
+        note.hidden = false;
+        note.textContent = t("conf-no-resend");
+        actions.appendChild(actionLink("/login", t("conf-success-login"), false));
+        break;
+      case "error-network":
+      case "error-generic":
+        heading.textContent = t("conf-title");
+        body.hidden = true;
+        alertBox.hidden = false;
+        alertText.textContent = t(state === "error-network" ? "err-network" : "err-generic");
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "btn";
+        retry.textContent = t("conf-retry");
+        retry.addEventListener("click", function () { apply("loading", true); if (timer) clearTimeout(timer); timer = window.setTimeout(function () { timer = null; apply("success", true); }, 800); });
+        actions.appendChild(retry);
+        break;
+    }
+
+    var isResult = state === "success" || state === "already-used" || state === "invalid" || state === "no-token";
+    var panel = document.querySelector(".panel");
+    if (isResult) panel.setAttribute("role", "status"); else panel.removeAttribute("role");
+  }
+
+  function apply(name, focus) {
+    if (timer && name !== "loading") { clearTimeout(timer); timer = null; }
+    state = name;
+    render();
+    if (focus) heading.focus();
+  }
+
+  stateSelect.addEventListener("change", function () { apply(stateSelect.value, true); });
+  document.querySelectorAll(".lang-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { lang = btn.getAttribute("data-lang"); render(); });
+  });
+
+  buildOptions();
+  render();
+})();
+</script>
+</body>
+</html>
