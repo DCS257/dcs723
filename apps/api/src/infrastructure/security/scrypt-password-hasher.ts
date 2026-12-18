@@ -70,6 +70,20 @@ export class ScryptPasswordHasher implements PasswordHasher {
     return `$scrypt$N=${this.params.N},r=${this.params.r},p=${this.params.p}$${salt.toString("base64url")}$${derivedKey.toString("base64url")}`;
   }
 
+  /**
+   * Verificación ficticia con los mismos parámetros (ADR-0018): se ejecuta
+   * scrypt contra un hash ficticio para igualar tiempos cuando la cuenta no
+   * existe o no está activa. Nunca lanza.
+   */
+  async verifyDummy(plain: string): Promise<void> {
+    const salt = Buffer.alloc(SALT_LENGTH_BYTES, 0);
+    try {
+      await deriveKey(plain, salt, this.params.keyLength, this.params);
+    } catch {
+      // Best-effort: la igualación de tiempos no debe romper el flujo.
+    }
+  }
+
   async verify(plain: string, stored: string): Promise<boolean> {
     const match = STORED_HASH_PATTERN.exec(stored);
     if (match === null) {

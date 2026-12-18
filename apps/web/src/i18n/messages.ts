@@ -2,6 +2,10 @@ const es = {
   "page-title-register": "DCSTrader — P-01 Registro de usuario (/register)",
   "page-title-confirm": "DCSTrader — P-02 Confirmación de correo (/confirm-email)",
   "page-title-login": "DCSTrader — Iniciar sesión",
+  "page-title-root": "DCSTrader — Página raíz autenticada",
+  "language-switcher-label": "Idioma de la interfaz",
+  "language-switcher-es": "Español",
+  "language-switcher-en": "English",
   "wordmark-aria": "DCSTrader, inicio",
   "illustration-aria":
     "Ilustración decorativa de una curva de rendimiento en ascenso",
@@ -81,6 +85,41 @@ const es = {
     "CAPTCHA superado en el cliente. El servidor lo validará al enviar.",
   "captcha-reset-announce":
     "El CAPTCHA se ha reiniciado. Vuelve a marcar la casilla.",
+  "login-title": "Iniciar sesión",
+  "login-intro": "Accede con tu correo electrónico y tu contraseña.",
+  "login-email-label": "Correo electrónico",
+  "login-email-hint":
+    "Se usa tal cual lo escribes: sin espacios y distinguiendo mayúsculas y minúsculas.",
+  "login-password-label": "Contraseña",
+  "login-show-password": "Mostrar contraseña",
+  "login-hide-password": "Ocultar contraseña",
+  "login-captcha-label": "Verificación de seguridad",
+  "login-captcha-load-error":
+    "No se pudo cargar el CAPTCHA. Recarga la página o inténtalo de nuevo más tarde.",
+  "login-submit": "Iniciar sesión",
+  "login-submit-loading": "Iniciando sesión…",
+  "login-bootstrap-loading": "Comprobando la sesión…",
+  "login-forgot-link": "¿Has olvidado tu contraseña?",
+  "login-error-generic":
+    "No se pudo iniciar sesión. Comprueba tus datos e inténtalo de nuevo.",
+  "login-error-rate-limit":
+    "Demasiados intentos. Inténtalo de nuevo más tarde.",
+  "login-error-captcha-unavailable":
+    "No se pudo verificar el CAPTCHA. Inténtalo de nuevo.",
+  "login-error-session":
+    "No se pudo completar el inicio de sesión. Recarga la página e inténtalo de nuevo.",
+  "login-error-network":
+    "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+  "login-error-unexpected":
+    "Ha ocurrido un error inesperado. Inténtalo de nuevo más tarde.",
+  "login-authenticated-title": "Ya has iniciado sesión",
+  "login-authenticated-body":
+    "Tu sesión está activa. Puedes continuar a la plataforma o cerrar la sesión.",
+  "login-continue": "Continuar a la plataforma",
+  "login-logged-out": "Sesión cerrada. Puedes iniciar sesión de nuevo.",
+  "logout-button": "Cerrar sesión",
+  "logout-loading": "Cerrando sesión…",
+  "logout-error": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
 } as const;
 
 export type MessageKey = keyof typeof es;
@@ -89,6 +128,10 @@ const en: Record<MessageKey, string> = {
   "page-title-register": "DCSTrader — P-01 User registration (/register)",
   "page-title-confirm": "DCSTrader — P-02 Email confirmation (/confirm-email)",
   "page-title-login": "DCSTrader — Log in",
+  "page-title-root": "DCSTrader — Authenticated root page",
+  "language-switcher-label": "Interface language",
+  "language-switcher-es": "Spanish",
+  "language-switcher-en": "English",
   "wordmark-aria": "DCSTrader, home",
   "illustration-aria":
     "Decorative illustration of a rising performance curve",
@@ -167,6 +210,38 @@ const en: Record<MessageKey, string> = {
     "CAPTCHA passed on the client. It will be validated by the server on submit.",
   "captcha-reset-announce":
     "The CAPTCHA has been reset. Please check the box again.",
+  "login-title": "Log in",
+  "login-intro": "Log in with your email address and password.",
+  "login-email-label": "Email address",
+  "login-email-hint": "Used exactly as typed: no spaces and case-sensitive.",
+  "login-password-label": "Password",
+  "login-show-password": "Show password",
+  "login-hide-password": "Hide password",
+  "login-captcha-label": "Security check",
+  "login-captcha-load-error":
+    "The CAPTCHA could not be loaded. Reload the page or try again later.",
+  "login-submit": "Log in",
+  "login-submit-loading": "Logging in…",
+  "login-bootstrap-loading": "Checking your session…",
+  "login-forgot-link": "Forgot your password?",
+  "login-error-generic": "Could not log in. Check your details and try again.",
+  "login-error-rate-limit": "Too many attempts. Please try again later.",
+  "login-error-captcha-unavailable":
+    "The CAPTCHA could not be verified. Please try again.",
+  "login-error-session":
+    "Could not complete log in. Reload the page and try again.",
+  "login-error-network":
+    "Could not connect to the server. Check your connection and try again.",
+  "login-error-unexpected":
+    "An unexpected error occurred. Please try again later.",
+  "login-authenticated-title": "You are already logged in",
+  "login-authenticated-body":
+    "Your session is active. You can continue to the platform or log out.",
+  "login-continue": "Continue to the platform",
+  "login-logged-out": "You have logged out. You can log in again.",
+  "logout-button": "Log out",
+  "logout-loading": "Logging out…",
+  "logout-error": "Could not log out. Please try again.",
 };
 
 export const SUPPORTED_LANGUAGES = ["es", "en"] as const;

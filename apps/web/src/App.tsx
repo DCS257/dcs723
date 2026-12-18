@@ -1,5 +1,12 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 
+import {
+  FRONTEND_FORGOT_PASSWORD_ROUTE,
+  FRONTEND_LOGIN_ROUTE,
+  FRONTEND_ROOT_ROUTE,
+} from "@dcs723/contracts/registration-validation";
+
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { I18nProvider, useI18n } from "./i18n/LanguageContext";
 import "./styles/app.css";
 
@@ -14,8 +21,13 @@ const ConfirmEmailPage = lazy(() =>
   })),
 );
 const LoginPage = lazy(() =>
-  import("./features/registration/pages/LoginPage").then((module) => ({
+  import("./features/login/pages/LoginPage").then((module) => ({
     default: module.LoginPage,
+  })),
+);
+const RootPage = lazy(() =>
+  import("./features/login/pages/RootPage").then((module) => ({
+    default: module.RootPage,
   })),
 );
 
@@ -45,8 +57,14 @@ const Routes = () => {
   let page = <RegisterPage />;
   if (path === "/confirm-email") {
     page = <ConfirmEmailPage />;
-  } else if (path === "/login") {
+  } else if (path === FRONTEND_LOGIN_ROUTE) {
     page = <LoginPage />;
+  } else if (path === FRONTEND_ROOT_ROUTE) {
+    page = <RootPage />;
+  } else if (path === FRONTEND_FORGOT_PASSWORD_ROUTE) {
+    // Ruta reservada a MOD-003: MOD-002 no implementa lógica ni pantalla de
+    // recuperación de contraseña.
+    page = <main className="route-reserved" />;
   }
 
   return <Suspense fallback={<RouteLoading />}>{page}</Suspense>;
@@ -54,6 +72,7 @@ const Routes = () => {
 
 export const App = () => (
   <I18nProvider>
+    <LanguageSwitcher />
     <Routes />
   </I18nProvider>
 );

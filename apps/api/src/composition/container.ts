@@ -3,6 +3,9 @@ import { Pool } from "pg";
 import { createApp } from "../app.js";
 import type { Clock } from "../application/ports/clock.js";
 import { ConfirmEmail } from "../application/use-cases/confirm-email.js";
+import { GetOrCreateAuthSession } from "../application/use-cases/get-or-create-auth-session.js";
+import { LoginUser } from "../application/use-cases/login-user.js";
+import { LogoutUser } from "../application/use-cases/logout-user.js";
 import { RegisterUser } from "../application/use-cases/register-user.js";
 import { GoogleRecaptchaVerifier } from "../infrastructure/captcha/google-recaptcha-verifier.js";
 import { NodemailerEmailSender } from "../infrastructure/email/nodemailer-email-sender.js";
@@ -10,9 +13,13 @@ import {
   createWinstonLogger,
   toLoggerPort,
 } from "../infrastructure/logging/logger.js";
+import { PgLoginRateLimiter } from "../infrastructure/persistence/pg-login-rate-limiter.js";
 import { PgRegistrationRateLimiter } from "../infrastructure/persistence/pg-registration-rate-limiter.js";
+import { PgSessionRepository } from "../infrastructure/persistence/pg-session-repository.js";
 import { PgUserRepository } from "../infrastructure/persistence/pg-user-repository.js";
 import { NodeConfirmationTokenGenerator } from "../infrastructure/security/node-confirmation-token-generator.js";
+import { NodeCsrfTokenGenerator } from "../infrastructure/security/node-csrf-token-generator.js";
+import { NodeSessionTokenGenerator } from "../infrastructure/security/node-session-token-generator.js";
 import { ScryptPasswordHasher } from "../infrastructure/security/scrypt-password-hasher.js";
 import type { Env } from "./env.js";
 
@@ -47,9 +54,7 @@ export const createContainer = (config: Env) => {
     port: config.smtpPort,
     secure,
     requireTls,
-    ...(config.smtpUser !== undefined
-      ? { user: config.smtpUser }
-      : {}),
+    ...(config.smtpUser !== undefined ? { user: config.smtpUser } : {}),
     ...(config.smtpPassword !== undefined
       ? { password: config.smtpPassword }
       : {}),
@@ -84,6 +89,45 @@ export const createContainer = (config: Env) => {
     logger,
   });
 
+  const sessionRepository = new PgSessionRepository(pool);
+  const sessionTokenGenerator = new NodeSessionTokenGenerator();
+  const csrfTokenGenerator = new NodeCsrfTokenGenerator();
+  const loginRateLimiter = new PgLoginRateLimiter({
+    pool,
+    clock: systemClock,
+  });
+  const cookieOptions = {
+    secure: config.cookieSecure,
+    name: config.sessionCookieName,
+  };
+
+  const getOrCreateAuthSession = new GetOrCreateAuthSession({
+    sessionRepository,
+    userRepository,
+    sessionTokenGenerator,
+    csrfTokenGenerator,
+    clock: systemClock,
+    logger,
+  });
+
+  const loginUser = new LoginUser({
+    sessionRepository,
+    userRepository,
+    passwordHasher,
+    captchaVerifier,
+    sessionTokenGenerator,
+    csrfTokenGenerator,
+    rateLimiter: loginRateLimiter,
+    clock: systemClock,
+    logger,
+  });
+
+  const logoutUser = new LogoutUser({
+    sessionRepository,
+    sessionTokenGenerator,
+    logger,
+  });
+
   const app = createApp({
     corsOrigin: config.corsOrigin,
     logger,
@@ -93,6 +137,13 @@ export const createContainer = (config: Env) => {
       registerUser,
       confirmEmail,
       rateLimiter,
+    },
+    auth: {
+      getOrCreateAuthSession,
+      loginUser,
+      logoutUser,
+      rateLimiter: loginRateLimiter,
+      cookieOptions,
     },
   });
 

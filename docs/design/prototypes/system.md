@@ -1,7 +1,9 @@
 # Sistema visual — DCSTrader
 
-- **Versión:** 1.2
-- **Aprobado por:** dcs · **Fecha:** 2026-12-17 (Puerta 3b)
+- **Versión:** 1.3
+- **Aprobado por:** dcs · **Fecha:** 2026-12-17 (Puerta 3b, MOD-001, v1.2) ·
+  2026-12-18 (Puerta 3b, MOD-002, v1.3; añade solo componentes del depósito
+  MOD-002 sin cambio de tokens)
 - **Dirección:** Split editorial (elegida por el propietario para MOD-001 · P-01)
 - **Prototipos:** `docs/design/prototypes/` (misma versión)
 - **Origen de tokens:** `design/registro/01-split-editorial.html` (material fuente del propietario, fuera de la ruta de prototipos)
@@ -118,6 +120,11 @@ embebidos; no contienen literales de color fuera de las definiciones de token.
 | Barra de revisión (solo prototipo) | `--brand-panel`, `--brand-text`, `--brand-muted`, `--accent`, `--surface`, `--step-ring` | Selector de estado e idioma de interfaz | Fuera de la pantalla del producto; permite revisar todos los estados y versiones es/en |
 | Correo C-01 | `--surface`, `--brand-panel`, `--brand-text`, `--accent`, `--primary`, `--on-primary`, `--border-soft`, `--muted` | Plantillas es y en | Plantilla saliente bilingüe; sin contraseña ni reenvío |
 | Layout responsivo | Media queries `980px`, `860px` y `420px` | Reposo | Columna única; sin scroll horizontal a 320 px; la ilustración se oculta en móvil |
+| Panel autenticado (`login.html`, P-01b) | `--surface`, `--border-soft`, `--primary`, `--ink`, `--on-primary`, `--muted`, `--radius`, `--focus` | Sesión activa, cierre de sesión en carga y error | Borde superior `--primary`; encabezado enfocado o alerta enfocada; acciones ≥50 px; enlace a `/forgot-password` siempre visible; `role="alert"` y `role="status"` para error y carga |
+| Panel de estado informativo (`login.html`, `login-logged-out`) | `--surface`, `--primary`, `--ink`, `--radius`, `--focus` | Mensaje de sesión cerrada tras logout | `role="status"` y foco al mostrarse; icono «i» decorativo `aria-hidden`; texto `--ink` sobre `--surface` |
+| Indicador de carga de bootstrap (`login.html`) | `--surface`, `--border-soft`, `--primary`, `--muted`, `--radius` | Carga inicial de `/login` | `role="status"` `aria-live="polite"`; spinner decorativo `aria-hidden`; respeta `prefers-reduced-motion` |
+| Botón primario, botón secundario y botón de cierre de sesión (`login.html`, `root.html`) | `--primary`, `--on-primary`, `--primary-hover`, `--muted`, `--paper`, `--border-soft`, `--radius`, `--focus` | Normal, hover, focus-visible, deshabilitado | Texto `--on-primary` sobre `--primary` (10,74:1) o botón con borde `--primary` y fondo transparente sobre `--surface`/`--paper` (10,74:1 / 9,38:1); altura ≥50 px; «Cerrar sesión» y «Continuar a la plataforma» |
+| Página raíz en blanco (`root.html`, P-04) | `--paper`, `--primary`, `--on-primary`, `--radius`, `--focus`, `--error`, `--error-bg` | Comprobación de sesión, solo «Cerrar sesión», carga y error de logout | Contenido deliberadamente en blanco; único control «Cerrar sesión» en la esquina superior derecha; foco en el botón, en el estado de carga o en la alerta; alerta `role="alert"` sobre `--error-bg` |
 
 ## Contraste
 
@@ -169,9 +176,17 @@ indicadores de interfaz ≥3:1. El error y el éxito no se comunican solo por co
 | 1.0 | 2026-12-17 | Versión inicial derivada de la dirección «Split editorial» (`design/registro/01-split-editorial.html`). Completada y normalizada por el designer según la plantilla; pendiente de aprobación en la Puerta 3b. |
 | 1.1 | 2026-12-17 | Correcciones del propietario tras la revisión F-1 a F-16: se retiran los tokens/componentes no usados (botón de ojo), se documentan los estados de P-01/P-02/C-01 y el botón deshabilitado, y se alinean los prototipos con los nombres de token. |
 | 1.2 | 2026-12-17 | Correcciones del propietario tras la revisión v1.1 (F-9, F-12, F-17, F-18): enlaces del resumen de errores ≥44 px, SVG/data URI con tokens, `title`/`aria-label` traducidos en es/en y retirada del literal de reenvío en C-01. El designer actualiza la descripción del selector y del resumen; sin cambio de tokens. Revisión conforme; aprobada en la Puerta 3b (dcs, 2026-12-17). |
+| 1.3 | 2026-12-18 | Documentación de los componentes usados por el depósito MOD-002 (`login.html` y `root.html`): panel autenticado, panel de estado informativo, indicador de carga, botón secundario/cierre de sesión y página raíz en blanco. Sin cambio de tokens, pares de contraste ni tipografía; no afecta a las pantallas de MOD-001 aprobadas en v1.2. Revisión conforme; aprobada en la Puerta 3b de MOD-002 (dcs, 2026-12-18). |
 
 Revisión de conformidad del designer (2026-12-17, versión 1.1): se añaden los
 pares de contraste sobre `--captcha-surface` usados por el widget CAPTCHA
 (`#221c35`/`#fbfbfb` y `#3b2e8c`/`#fbfbfb`); no cambian tokens ni dirección.
 Revisión de conformidad (2026-12-17, versión 1.2): **conforme**, sin `F-n`
 abiertas; Puerta 3b aprobada por el propietario (`dcs`, 2026-12-17).
+
+Revisión de conformidad (2026-12-18, depósito MOD-002): **conforme**, sin `F-n`
+abiertas. Los prototipos `login.html` y `root.html` usan únicamente los tokens de
+este sistema; no introducen pares de contraste nuevos. La v1.3 solo documenta
+los componentes nuevos en la tabla de componentes, sin alterar tokens ni
+pantallas de MOD-001. Puerta 3b de MOD-002 aprobada por el propietario (`dcs`,
+2026-12-18).
