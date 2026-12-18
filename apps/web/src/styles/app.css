@@ -680,7 +680,9 @@ a:focus-visible,
 
 .root-stage {
   min-height: 100vh;
-  padding: 24px;
+  /* El selector global de idioma es fijo arriba a la derecha (12px + 44px);
+     se reserva espacio vertical para que no intercepte el botón de logout. */
+  padding: 76px 24px 24px;
   background: var(--paper);
 }
 
@@ -689,10 +691,12 @@ a:focus-visible,
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
+  width: 100%;
 }
 
 .root-tools .logout-control {
   align-items: flex-end;
+  max-width: 100%;
 }
 
 .root-tools .alert {
@@ -749,7 +753,7 @@ a:focus-visible,
   }
 
   .root-stage {
-    padding: 16px;
+    padding: 68px 16px 16px;
   }
 }
 
