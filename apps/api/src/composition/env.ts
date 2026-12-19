@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { SESSION_COOKIE_NAME } from "@dcs723/contracts/registration-validation";
+
 import { projectSlug } from "./project.js";
 
 /**
@@ -64,6 +66,12 @@ const envSchema = z
     POSTGRES_DB: optionalNonEmptyString,
     DATABASE_URL: optionalPostgresUrl,
     CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
+
+    SESSION_COOKIE_NAME: z
+      .string()
+      .min(1)
+      .default(SESSION_COOKIE_NAME),
+    COOKIE_SECURE: booleanFromEnv("true"),
 
     RECAPTCHA_SECRET_KEY: optionalNonEmptyString,
     RECAPTCHA_VERIFY_URL: httpUrlSchema.default(
@@ -167,6 +175,14 @@ const envSchema = z
           message: "SMTP_SECURE debe habilitar TLS fuera de local",
         });
       }
+      if (data.COOKIE_SECURE !== true) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["COOKIE_SECURE"],
+          message:
+            "COOKIE_SECURE debe ser true fuera de local/test (la cookie de sesión exige Secure)",
+        });
+      }
     }
 
     const trustProxy = data.TRUST_PROXY.trim().toLowerCase();
@@ -185,6 +201,8 @@ export type Env = {
   port: number;
   databaseUrl: string;
   corsOrigin: string;
+  sessionCookieName: string;
+  cookieSecure: boolean;
   recaptchaSecretKey: string | undefined;
   recaptchaVerifyUrl: string;
   recaptchaTimeoutMs: number;
@@ -254,6 +272,8 @@ export const parseEnv = (source: NodeJS.ProcessEnv = process.env): Env => {
     port: data.API_PORT,
     databaseUrl: buildDatabaseUrl(data),
     corsOrigin: data.CORS_ORIGIN,
+    sessionCookieName: data.SESSION_COOKIE_NAME,
+    cookieSecure: data.COOKIE_SECURE,
     recaptchaSecretKey: data.RECAPTCHA_SECRET_KEY,
     recaptchaVerifyUrl: data.RECAPTCHA_VERIFY_URL,
     recaptchaTimeoutMs: data.RECAPTCHA_TIMEOUT_MS,

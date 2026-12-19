@@ -85,7 +85,16 @@ export const resetAndMigrate = async (
   runMigrations(databaseUrl, "up");
 };
 
-/** Limpia las filas de las tablas del módulo entre pruebas. */
-export const truncateRegistrationTables = async (pool: Pool): Promise<void> => {
-  await pool.query("TRUNCATE TABLE users, registration_attempts");
+/**
+ * Limpia las filas de todas las tablas de datos del proyecto entre pruebas.
+ * `sessions` referencia `users` por clave foránea, por lo que el truncado
+ * incluye todas las tablas del esquema y `CASCADE` para ser repetible.
+ */
+export const truncateModuleTables = async (pool: Pool): Promise<void> => {
+  await pool.query(
+    "TRUNCATE TABLE sessions, login_attempts, registration_attempts, users RESTART IDENTITY CASCADE",
+  );
 };
+
+/** Alias histórico de `truncateModuleTables` usado por las pruebas de MOD-001. */
+export const truncateRegistrationTables = truncateModuleTables;

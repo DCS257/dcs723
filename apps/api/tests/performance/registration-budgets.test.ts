@@ -55,6 +55,14 @@ const createInMemoryRepository = (): UserRepository & {
       calls.findByEmail += 1;
       return users.get(email) ?? null;
     },
+    async findById(id) {
+      for (const user of users.values()) {
+        if (user.id === id) {
+          return user;
+        }
+      }
+      return null;
+    },
     async findByConfirmationTokenHash(hash) {
       return byToken.get(hash) ?? null;
     },

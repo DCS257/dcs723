@@ -8,6 +8,11 @@
       "types": "./src/registration-validation.ts",
       "import": "./dist/registration-validation.js",
       "default": "./dist/registration-validation.js"
+    },
+    "./auth": {
+      "types": "./src/auth.ts",
+      "import": "./dist/auth.js",
+      "default": "./dist/auth.js"
     }
   },
   "scripts": {

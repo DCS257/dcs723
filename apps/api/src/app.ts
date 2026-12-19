@@ -2,6 +2,8 @@ import { apiReference } from "@scalar/express-api-reference";
 import cors from "cors";
 import express from "express";
 
+import { CSRF_HEADER_NAME } from "@dcs723/contracts/registration-validation";
+
 import type { Logger } from "./application/ports/logger.js";
 import { createErrorHandler } from "./interfaces/http/express/middlewares/error-handler.js";
 import { notFound } from "./interfaces/http/express/middlewares/not-found.js";
@@ -11,6 +13,10 @@ import {
   securityHeaders,
 } from "./interfaces/http/express/middlewares/security.js";
 import { healthRouter } from "./interfaces/http/express/routes/health.js";
+import {
+  createAuthRouter,
+  type AuthRouterDependencies,
+} from "./interfaces/http/express/routes/auth.js";
 import {
   createRegistrationsRouter,
   type RegistrationRouterDependencies,
@@ -24,6 +30,7 @@ export interface AppDependencies {
   trustProxy?: boolean | number | string;
   forceHttps?: boolean;
   registrations?: RegistrationRouterDependencies;
+  auth?: AuthRouterDependencies;
 }
 
 /**
@@ -37,6 +44,7 @@ export const createApp = ({
   trustProxy = false,
   forceHttps,
   registrations,
+  auth,
 }: AppDependencies) => {
   const app = express();
 
@@ -56,12 +64,20 @@ export const createApp = ({
         }
         callback(null, false);
       },
-      credentials: false,
+      credentials: true,
       methods: ["GET", "POST", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "X-Request-Id"],
+      allowedHeaders: ["Content-Type", "X-Request-Id", CSRF_HEADER_NAME],
       maxAge: 600,
     }),
   );
+  // Las respuestas de autenticación nunca se cachean, incluso si el JSON es
+  // inválido o demasiado grande y falla antes de entrar al router.
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api/v1/auth")) {
+      res.setHeader("Cache-Control", "no-store");
+    }
+    next();
+  });
   app.use(express.json({ limit: "100kb" }));
 
   // Documento OpenAPI (contratos) y documentación interactiva con Scalar.
@@ -83,6 +99,10 @@ export const createApp = ({
       "/api/v1/registrations",
       createRegistrationsRouter(registrations),
     );
+  }
+
+  if (auth !== undefined) {
+    app.use("/api/v1/auth", createAuthRouter(auth));
   }
 
   // 404 unificado y, siempre al final, el manejador de errores.

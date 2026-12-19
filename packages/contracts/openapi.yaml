@@ -1,7 +1,7 @@
 openapi: 3.2.0
 info:
   title: dcs723 API
-  version: 0.3.0
+  version: 0.4.0
   description: |
     Contrato de la API REST de dcs723 (constitución §6.2).
     Incluye los endpoints públicos del Módulo de Registro (MOD-001 / SPEC-001):
@@ -10,6 +10,14 @@ info:
     Ampliación Fase 3a (2026-12-17): idioma obligatorio `language` (`es`/`en`)
     en el alta (REQ-021, RB-7; CA-1, CA-22) y código estable `code` en cada
     detalle de error para traducción por `(error.code, detail.code)` (D-1).
+
+    Ampliación Fase 3a de MOD-002 (2026-12-18): endpoints de autenticación
+    (`/api/v1/auth/session`, `/api/v1/auth/login`, `/api/v1/auth/logout`),
+    sesión opaca persistente sin caducidad servida en cookie `dcs_session`
+    (`Secure`, `HttpOnly`, `SameSite=Lax`) y protección CSRF mediante cabecera
+    `X-CSRF-Token`. El fallo de login es genérico (`401 LOGIN_FAILED`) y no
+    distingue el motivo. Ver `docs/architecture/MOD-002-login.md` y ADR
+    0013–0018.
 
     La documentación interactiva con Scalar se sirve en `/reference` y el
     contrato JSON en `/openapi.json`; ambas rutas quedan **fuera** del prefijo
@@ -20,6 +28,8 @@ servers:
 tags:
   - name: Registro
     description: Alta de cuenta y confirmación de correo (MOD-001, SPEC-001).
+  - name: Autenticación
+    description: Login, sesión y cierre de sesión (MOD-002, SPEC-002).
   - name: Salud
     description: Comprobación del estado del servicio.
   - name: Documentación
@@ -345,6 +355,325 @@ paths:
                       code: INTERNAL_ERROR
                       message: Error interno del servidor
                       details: []
+  /api/v1/auth/session:
+    get:
+      tags:
+        - Autenticación
+      summary: Obtener el estado de sesión y el token CSRF vigente
+      description: |
+        Devuelve si la petición posee una sesión autenticada válida y el token
+        CSRF vigente de la sesión. Si no llega una cookie `dcs_session` válida,
+        crea una sesión anónima de pre-autenticación y emite la cookie
+        persistente (`Path=/; Max-Age=34560000; Expires=<400 días>; Secure;
+        HttpOnly; SameSite=Lax`); no crea una sesión autenticada.
+
+        El frontend obtiene aquí el token CSRF que debe enviar en la cabecera
+        `X-CSRF-Token` en `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`
+        y en las operaciones autenticadas que cambian estado (P-8, REQ-021).
+
+        La sesión no caduca por tiempo (P-2; D-3): no existe expiración absoluta
+        ni por inactividad ni opción «recordarme». Las sesiones anónimas con
+        más de 24 h se purgan de forma oportunista.
+      operationId: getAuthSession
+      security: []
+      responses:
+        '200':
+          description: Estado de sesión y token CSRF vigente.
+          headers:
+            Set-Cookie:
+              description: |
+                Cookie `dcs_session` con la sesión anónima recién creada o
+                renovada (solo si no había una sesión válida). Atributos:
+                `Path=/; Max-Age=34560000; Expires=<400 días>; Secure;
+                HttpOnly; SameSite=Lax`.
+              schema:
+                type: string
+            Cache-Control:
+              description: Siempre `no-store`.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+              examples:
+                anonymous:
+                  value:
+                    authenticated: false
+                    csrfToken: 3Kx7nS0r1Qv9mWc2bYp4zL8fT6hJdAeR
+                authenticated:
+                  value:
+                    authenticated: true
+                    csrfToken: 3Kx7nS0r1Qv9mWc2bYp4zL8fT6hJdAeR
+        '500':
+          description: Error interno no controlado; nunca expone trazas ni detalles internos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internalError:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: Error interno del servidor
+                      details: []
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Autenticación
+      summary: Iniciar sesión
+      description: |
+        Autentica a un usuario con cuenta en estado `activo` mediante correo
+        electrónico y contraseña, exige un CAPTCHA verificado en servidor y una
+        sesión de pre-autenticación con token CSRF válido.
+
+        Orden y reglas:
+        - Exige la cookie de sesión emitida por `GET /api/v1/auth/session` y la
+          cabecera `X-CSRF-Token` ligada a esa sesión; si faltan o no coinciden
+          se rechaza con `403 CSRF_INVALID`.
+        - Aplica un límite de 5 intentos fallidos cada 15 minutos por IP y por
+          correo literal, computados de forma independiente; al superarlo
+          responde `429 RATE_LIMIT_EXCEEDED` con `Retry-After`, de forma
+          genérica y sin revelar si la cuenta existe.
+        - Verifica el token de CAPTCHA contra Google reCAPTCHA en servidor
+          (reCAPTCHA v2, ADR-0007); un token ausente, inválido, expirado o ya
+          usado se rechaza con el fallo genérico.
+        - Compara el correo de forma literal, sin normalización ni recorte de
+          espacios (RT-9), y verifica la contraseña contra su hash almacenado.
+        - Solo concede acceso si la cuenta está `activo` (una cuenta `pending`
+          no puede iniciar sesión).
+
+        Cualquier fallo de credenciales (correo inexistente o contraseña
+        incorrecta), cuenta `pending`, CAPTCHA fallido o campos de correo y/o
+        contraseña ausentes o inválidos produce **siempre la misma respuesta**
+        `401 LOGIN_FAILED` con `error.message` genérico y `details: []`, sin
+        revelar la existencia ni el estado de la cuenta y sin crear sesión
+        autenticada ni cookie de sesión nueva.
+
+        En el éxito se regenera el identificador de sesión y el token CSRF: se
+        borra la sesión anónima y se crea una sesión autenticada nueva con la
+        cookie persistente `dcs_session` (`Secure`, `HttpOnly`, `SameSite=Lax`,
+        sin caducidad de servidor; P-2, P-8, D-3). El cuerpo devuelve el nuevo
+        `csrfToken`.
+      operationId: loginUser
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: |
+            Sesión autenticada creada: la sesión anónima previa se invalida y
+            se regenera el identificador de sesión y el token CSRF. La cookie
+            `dcs_session` es persistente (no de sesión de navegador) y no
+            caduca por tiempo.
+          headers:
+            Set-Cookie:
+              description: |
+                Cookie `dcs_session` con el identificador regenerado:
+                `Path=/; Max-Age=34560000; Expires=<400 días>; Secure;
+                HttpOnly; SameSite=Lax`.
+              schema:
+                type: string
+            Cache-Control:
+              description: Siempre `no-store`.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                authenticated:
+                  value:
+                    status: authenticated
+                    csrfToken: 9Qm2vR8tLc0pXs7nWb3yKd5fHj1zEu6T
+        '400':
+          description: JSON mal formado o petición no interpretable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                badRequest:
+                  value:
+                    error:
+                      code: BAD_REQUEST
+                      message: La petición no es válida
+                      details: []
+        '401':
+          description: |
+            Fallo de autenticación genérico. Se usa la misma respuesta para
+            credenciales incorrectas, correo inexistente, cuenta `pending`,
+            CAPTCHA ausente/inválido/expirado/usado y campos ausentes o
+            inválidos. No revela la existencia ni el estado de la cuenta y no
+            crea sesión autenticada ni cookie de sesión nueva.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                loginFailed:
+                  value:
+                    error:
+                      code: LOGIN_FAILED
+                      message: No se pudo iniciar sesión
+                      details: []
+        '403':
+          description: |
+            Token CSRF ausente o no válido para la sesión de pre-autenticación,
+            o sesión no válida. No se ejecuta la autenticación ni se consume
+            intento.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                csrfInvalid:
+                  value:
+                    error:
+                      code: CSRF_INVALID
+                      message: La petición no es válida
+                      details: []
+        '413':
+          description: Cuerpo de la petición demasiado grande (límite 100 KB).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                payloadTooLarge:
+                  value:
+                    error:
+                      code: PAYLOAD_TOO_LARGE
+                      message: La petición es demasiado grande
+                      details: []
+        '429':
+          description: |
+            Límite de intentos superado: 5 intentos fallidos en 15 minutos
+            desde la misma IP o para el mismo correo literal (dimensiones
+            independientes; solo cuentan fallos; un éxito no reinicia el
+            contador). Se rechaza aun con credenciales y CAPTCHA válidos, de
+            forma genérica y sin revelar si la cuenta existe, y sin bloqueo
+            permanente: pasada la ventana se permite un nuevo intento.
+          headers:
+            Retry-After:
+              description: Segundos hasta que se pueda reintentar.
+              schema:
+                type: integer
+                minimum: 0
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                rateLimited:
+                  value:
+                    error:
+                      code: RATE_LIMIT_EXCEEDED
+                      message: Demasiados intentos. Inténtalo de nuevo más tarde
+                      details: []
+        '503':
+          description: |
+            Proveedor de CAPTCHA no disponible o timeout (fail-closed). No se
+            concede acceso y no se consume intento de rate limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                captchaUnavailable:
+                  value:
+                    error:
+                      code: CAPTCHA_UNAVAILABLE
+                      message: No se pudo verificar el CAPTCHA. Inténtalo de nuevo
+                      details: []
+        '500':
+          description: Error interno no controlado; nunca expone trazas ni detalles internos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internalError:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: Error interno del servidor
+                      details: []
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - Autenticación
+      summary: Cerrar la sesión actual
+      description: |
+        Invalida en servidor la sesión actual (borra la fila de `sessions`) y
+        limpia la cookie `dcs_session` con `Max-Age=0`. Solo afecta a la sesión
+        actual: en v1 no existe «cerrar sesión en todos los dispositivos» (P-3).
+
+        Si hay una sesión autenticada válida, exige la cabecera `X-CSRF-Token`
+        ligada a esa sesión; si falta o no coincide responde `403 CSRF_INVALID`
+        sin cerrar la sesión. Si no hay sesión válida, responde `204` de forma
+        idempotente y limpia la cookie. La reutilización posterior de la cookie
+        anterior no concede acceso.
+      operationId: logoutUser
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        '204':
+          description: |
+            Sesión cerrada (o ya inexistente). Cookie `dcs_session` limpiada con
+            `Max-Age=0`.
+          headers:
+            Set-Cookie:
+              description: |
+                Limpia la cookie: `dcs_session=; Path=/; Max-Age=0;
+                Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly;
+                SameSite=Lax`.
+              schema:
+                type: string
+            Cache-Control:
+              description: Siempre `no-store`.
+              schema:
+                type: string
+                const: no-store
+        '403':
+          description: |
+            Token CSRF ausente o no válido en una sesión autenticada válida. La
+            sesión no se cierra.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                csrfInvalid:
+                  value:
+                    error:
+                      code: CSRF_INVALID
+                      message: La petición no es válida
+                      details: []
+        '500':
+          description: Error interno no controlado; nunca expone trazas ni detalles internos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internalError:
+                  value:
+                    error:
+                      code: INTERNAL_ERROR
+                      message: Error interno del servidor
+                      details: []
   /api/v1/health:
     get:
       tags:
@@ -395,6 +724,26 @@ paths:
               schema:
                 type: string
 components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: dcs_session
+      description: |
+        Identificador opaco de sesión (MOD-002). Cookie persistente emitida por
+        `GET /api/v1/auth/session` (sesión anónima) y regenerada en
+        `POST /api/v1/auth/login` (sesión autenticada). Atributos `Path=/;
+        Max-Age=34560000; Expires=<400 días>; Secure; HttpOnly; SameSite=Lax`.
+        No tiene caducidad de servidor (P-2; D-3).
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: |
+        Token CSRF de sincronización ligado a la sesión (ADR-0016), obtenido en
+        `GET /api/v1/auth/session` y regenerado tras `POST /api/v1/auth/login`.
+        Obligatorio en el login, en el logout (si hay sesión válida) y en las
+        operaciones autenticadas que cambian estado.
   schemas:
     Email:
       type: string
@@ -507,6 +856,79 @@ components:
           type: string
           const: active
           description: Estado de la cuenta tras confirmar el correo.
+    SessionResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - authenticated
+        - csrfToken
+      properties:
+        authenticated:
+          type: boolean
+          description: |
+            `true` si la petición posee una sesión autenticada válida de una
+            cuenta `activo`; `false` para una sesión anónima de
+            pre-autenticación.
+        csrfToken:
+          type: string
+          minLength: 1
+          description: |
+            Token CSRF vigente de la sesión (32 bytes aleatorios en `base64url`).
+            Debe enviarse en la cabecera `X-CSRF-Token` en las operaciones
+            protegidas.
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - password
+        - captchaToken
+      properties:
+        email:
+          type: string
+          minLength: 1
+          maxLength: 254
+          description: |
+            Correo electrónico tal cual lo introduce el usuario. Se compara de
+            forma literal, sin normalización ni recorte de espacios (RT-9); no
+            se aplica la regla de formato del alta porque cualquier valor se
+            busca literalmente y su fallo devuelve el mismo error genérico.
+          examples:
+            - usuario@example.com
+            - Usuario@example.com
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: |
+            Contraseña en claro solo durante la petición (siempre por HTTPS). Se
+            verifica contra el hash almacenado; nunca se registra. Longitud
+            máxima defensiva de 256 caracteres.
+        captchaToken:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          description: |
+            Token del widget Google reCAPTCHA v2 (ADR-0007). El servidor lo
+            verifica obligatoriamente contra Google reCAPTCHA; ausente,
+            inválido, expirado o ya utilizado produce el error genérico de login.
+    LoginResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - csrfToken
+      properties:
+        status:
+          type: string
+          const: authenticated
+          description: Resultado del login.
+        csrfToken:
+          type: string
+          minLength: 1
+          description: |
+            Nuevo token CSRF de la sesión autenticada (regenerado junto con el
+            identificador de sesión).
     HealthResponse:
       type: object
       additionalProperties: false

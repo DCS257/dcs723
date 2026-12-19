@@ -7,8 +7,8 @@ export const openApiDocument = {
   "openapi": "3.2.0",
   "info": {
     "title": "dcs723 API",
-    "version": "0.3.0",
-    "description": "Contrato de la API REST de dcs723 (constitución §6.2).\nIncluye los endpoints públicos del Módulo de Registro (MOD-001 / SPEC-001):\nalta de cuenta y confirmación de correo.\n\nAmpliación Fase 3a (2026-12-17): idioma obligatorio `language` (`es`/`en`)\nen el alta (REQ-021, RB-7; CA-1, CA-22) y código estable `code` en cada\ndetalle de error para traducción por `(error.code, detail.code)` (D-1).\n\nLa documentación interactiva con Scalar se sirve en `/reference` y el\ncontrato JSON en `/openapi.json`; ambas rutas quedan **fuera** del prefijo\n`/api/v1`.\n"
+    "version": "0.4.0",
+    "description": "Contrato de la API REST de dcs723 (constitución §6.2).\nIncluye los endpoints públicos del Módulo de Registro (MOD-001 / SPEC-001):\nalta de cuenta y confirmación de correo.\n\nAmpliación Fase 3a (2026-12-17): idioma obligatorio `language` (`es`/`en`)\nen el alta (REQ-021, RB-7; CA-1, CA-22) y código estable `code` en cada\ndetalle de error para traducción por `(error.code, detail.code)` (D-1).\n\nAmpliación Fase 3a de MOD-002 (2026-12-18): endpoints de autenticación\n(`/api/v1/auth/session`, `/api/v1/auth/login`, `/api/v1/auth/logout`),\nsesión opaca persistente sin caducidad servida en cookie `dcs_session`\n(`Secure`, `HttpOnly`, `SameSite=Lax`) y protección CSRF mediante cabecera\n`X-CSRF-Token`. El fallo de login es genérico (`401 LOGIN_FAILED`) y no\ndistingue el motivo. Ver `docs/architecture/MOD-002-login.md` y ADR\n0013–0018.\n\nLa documentación interactiva con Scalar se sirve en `/reference` y el\ncontrato JSON en `/openapi.json`; ambas rutas quedan **fuera** del prefijo\n`/api/v1`.\n"
   },
   "servers": [
     {
@@ -20,6 +20,10 @@ export const openApiDocument = {
     {
       "name": "Registro",
       "description": "Alta de cuenta y confirmación de correo (MOD-001, SPEC-001)."
+    },
+    {
+      "name": "Autenticación",
+      "description": "Login, sesión y cierre de sesión (MOD-002, SPEC-002)."
     },
     {
       "name": "Salud",
@@ -475,6 +479,374 @@ export const openApiDocument = {
         }
       }
     },
+    "/api/v1/auth/session": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Obtener el estado de sesión y el token CSRF vigente",
+        "description": "Devuelve si la petición posee una sesión autenticada válida y el token\nCSRF vigente de la sesión. Si no llega una cookie `dcs_session` válida,\ncrea una sesión anónima de pre-autenticación y emite la cookie\npersistente (`Path=/; Max-Age=34560000; Expires=<400 días>; Secure;\nHttpOnly; SameSite=Lax`); no crea una sesión autenticada.\n\nEl frontend obtiene aquí el token CSRF que debe enviar en la cabecera\n`X-CSRF-Token` en `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`\ny en las operaciones autenticadas que cambian estado (P-8, REQ-021).\n\nLa sesión no caduca por tiempo (P-2; D-3): no existe expiración absoluta\nni por inactividad ni opción «recordarme». Las sesiones anónimas con\nmás de 24 h se purgan de forma oportunista.\n",
+        "operationId": "getAuthSession",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Estado de sesión y token CSRF vigente.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Cookie `dcs_session` con la sesión anónima recién creada o\nrenovada (solo si no había una sesión válida). Atributos:\n`Path=/; Max-Age=34560000; Expires=<400 días>; Secure;\nHttpOnly; SameSite=Lax`.\n",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Siempre `no-store`.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                },
+                "examples": {
+                  "anonymous": {
+                    "value": {
+                      "authenticated": false,
+                      "csrfToken": "3Kx7nS0r1Qv9mWc2bYp4zL8fT6hJdAeR"
+                    }
+                  },
+                  "authenticated": {
+                    "value": {
+                      "authenticated": true,
+                      "csrfToken": "3Kx7nS0r1Qv9mWc2bYp4zL8fT6hJdAeR"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno no controlado; nunca expone trazas ni detalles internos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "internalError": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Error interno del servidor",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Iniciar sesión",
+        "description": "Autentica a un usuario con cuenta en estado `activo` mediante correo\nelectrónico y contraseña, exige un CAPTCHA verificado en servidor y una\nsesión de pre-autenticación con token CSRF válido.\n\nOrden y reglas:\n- Exige la cookie de sesión emitida por `GET /api/v1/auth/session` y la\n  cabecera `X-CSRF-Token` ligada a esa sesión; si faltan o no coinciden\n  se rechaza con `403 CSRF_INVALID`.\n- Aplica un límite de 5 intentos fallidos cada 15 minutos por IP y por\n  correo literal, computados de forma independiente; al superarlo\n  responde `429 RATE_LIMIT_EXCEEDED` con `Retry-After`, de forma\n  genérica y sin revelar si la cuenta existe.\n- Verifica el token de CAPTCHA contra Google reCAPTCHA en servidor\n  (reCAPTCHA v2, ADR-0007); un token ausente, inválido, expirado o ya\n  usado se rechaza con el fallo genérico.\n- Compara el correo de forma literal, sin normalización ni recorte de\n  espacios (RT-9), y verifica la contraseña contra su hash almacenado.\n- Solo concede acceso si la cuenta está `activo` (una cuenta `pending`\n  no puede iniciar sesión).\n\nCualquier fallo de credenciales (correo inexistente o contraseña\nincorrecta), cuenta `pending`, CAPTCHA fallido o campos de correo y/o\ncontraseña ausentes o inválidos produce **siempre la misma respuesta**\n`401 LOGIN_FAILED` con `error.message` genérico y `details: []`, sin\nrevelar la existencia ni el estado de la cuenta y sin crear sesión\nautenticada ni cookie de sesión nueva.\n\nEn el éxito se regenera el identificador de sesión y el token CSRF: se\nborra la sesión anónima y se crea una sesión autenticada nueva con la\ncookie persistente `dcs_session` (`Secure`, `HttpOnly`, `SameSite=Lax`,\nsin caducidad de servidor; P-2, P-8, D-3). El cuerpo devuelve el nuevo\n`csrfToken`.\n",
+        "operationId": "loginUser",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión autenticada creada: la sesión anónima previa se invalida y\nse regenera el identificador de sesión y el token CSRF. La cookie\n`dcs_session` es persistente (no de sesión de navegador) y no\ncaduca por tiempo.\n",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Cookie `dcs_session` con el identificador regenerado:\n`Path=/; Max-Age=34560000; Expires=<400 días>; Secure;\nHttpOnly; SameSite=Lax`.\n",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Siempre `no-store`.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                },
+                "examples": {
+                  "authenticated": {
+                    "value": {
+                      "status": "authenticated",
+                      "csrfToken": "9Qm2vR8tLc0pXs7nWb3yKd5fHj1zEu6T"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON mal formado o petición no interpretable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badRequest": {
+                    "value": {
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "La petición no es válida",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Fallo de autenticación genérico. Se usa la misma respuesta para\ncredenciales incorrectas, correo inexistente, cuenta `pending`,\nCAPTCHA ausente/inválido/expirado/usado y campos ausentes o\ninválidos. No revela la existencia ni el estado de la cuenta y no\ncrea sesión autenticada ni cookie de sesión nueva.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "loginFailed": {
+                    "value": {
+                      "error": {
+                        "code": "LOGIN_FAILED",
+                        "message": "No se pudo iniciar sesión",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token CSRF ausente o no válido para la sesión de pre-autenticación,\no sesión no válida. No se ejecuta la autenticación ni se consume\nintento.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "csrfInvalid": {
+                    "value": {
+                      "error": {
+                        "code": "CSRF_INVALID",
+                        "message": "La petición no es válida",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Cuerpo de la petición demasiado grande (límite 100 KB).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "payloadTooLarge": {
+                    "value": {
+                      "error": {
+                        "code": "PAYLOAD_TOO_LARGE",
+                        "message": "La petición es demasiado grande",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de intentos superado: 5 intentos fallidos en 15 minutos\ndesde la misma IP o para el mismo correo literal (dimensiones\nindependientes; solo cuentan fallos; un éxito no reinicia el\ncontador). Se rechaza aun con credenciales y CAPTCHA válidos, de\nforma genérica y sin revelar si la cuenta existe, y sin bloqueo\npermanente: pasada la ventana se permite un nuevo intento.\n",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos hasta que se pueda reintentar.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Demasiados intentos. Inténtalo de nuevo más tarde",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Proveedor de CAPTCHA no disponible o timeout (fail-closed). No se\nconcede acceso y no se consume intento de rate limit.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "captchaUnavailable": {
+                    "value": {
+                      "error": {
+                        "code": "CAPTCHA_UNAVAILABLE",
+                        "message": "No se pudo verificar el CAPTCHA. Inténtalo de nuevo",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno no controlado; nunca expone trazas ni detalles internos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "internalError": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Error interno del servidor",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Cerrar la sesión actual",
+        "description": "Invalida en servidor la sesión actual (borra la fila de `sessions`) y\nlimpia la cookie `dcs_session` con `Max-Age=0`. Solo afecta a la sesión\nactual: en v1 no existe «cerrar sesión en todos los dispositivos» (P-3).\n\nSi hay una sesión autenticada válida, exige la cabecera `X-CSRF-Token`\nligada a esa sesión; si falta o no coincide responde `403 CSRF_INVALID`\nsin cerrar la sesión. Si no hay sesión válida, responde `204` de forma\nidempotente y limpia la cookie. La reutilización posterior de la cookie\nanterior no concede acceso.\n",
+        "operationId": "logoutUser",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sesión cerrada (o ya inexistente). Cookie `dcs_session` limpiada con\n`Max-Age=0`.\n",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Limpia la cookie: `dcs_session=; Path=/; Max-Age=0;\nExpires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly;\nSameSite=Lax`.\n",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Siempre `no-store`.",
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token CSRF ausente o no válido en una sesión autenticada válida. La\nsesión no se cierra.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "csrfInvalid": {
+                    "value": {
+                      "error": {
+                        "code": "CSRF_INVALID",
+                        "message": "La petición no es válida",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno no controlado; nunca expone trazas ni detalles internos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "internalError": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Error interno del servidor",
+                        "details": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -546,6 +918,20 @@ export const openApiDocument = {
     }
   },
   "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "dcs_session",
+        "description": "Identificador opaco de sesión (MOD-002). Cookie persistente emitida por\n`GET /api/v1/auth/session` (sesión anónima) y regenerada en\n`POST /api/v1/auth/login` (sesión autenticada). Atributos `Path=/;\nMax-Age=34560000; Expires=<400 días>; Secure; HttpOnly; SameSite=Lax`.\nNo tiene caducidad de servidor (P-2; D-3).\n"
+      },
+      "csrfToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "Token CSRF de sincronización ligado a la sesión (ADR-0016), obtenido en\n`GET /api/v1/auth/session` y regenerado tras `POST /api/v1/auth/login`.\nObligatorio en el login, en el logout (si hay sesión válida) y en las\noperaciones autenticadas que cambian estado.\n"
+      }
+    },
     "schemas": {
       "Email": {
         "type": "string",
@@ -651,6 +1037,78 @@ export const openApiDocument = {
             "type": "string",
             "const": "active",
             "description": "Estado de la cuenta tras confirmar el correo."
+          }
+        }
+      },
+      "SessionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "authenticated",
+          "csrfToken"
+        ],
+        "properties": {
+          "authenticated": {
+            "type": "boolean",
+            "description": "`true` si la petición posee una sesión autenticada válida de una\ncuenta `activo`; `false` para una sesión anónima de\npre-autenticación.\n"
+          },
+          "csrfToken": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Token CSRF vigente de la sesión (32 bytes aleatorios en `base64url`).\nDebe enviarse en la cabecera `X-CSRF-Token` en las operaciones\nprotegidas.\n"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "password",
+          "captchaToken"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254,
+            "description": "Correo electrónico tal cual lo introduce el usuario. Se compara de\nforma literal, sin normalización ni recorte de espacios (RT-9); no\nse aplica la regla de formato del alta porque cualquier valor se\nbusca literalmente y su fallo devuelve el mismo error genérico.\n",
+            "examples": [
+              "usuario@example.com",
+              "Usuario@example.com"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Contraseña en claro solo durante la petición (siempre por HTTPS). Se\nverifica contra el hash almacenado; nunca se registra. Longitud\nmáxima defensiva de 256 caracteres.\n"
+          },
+          "captchaToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Token del widget Google reCAPTCHA v2 (ADR-0007). El servidor lo\nverifica obligatoriamente contra Google reCAPTCHA; ausente,\ninválido, expirado o ya utilizado produce el error genérico de login.\n"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "csrfToken"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "authenticated",
+            "description": "Resultado del login."
+          },
+          "csrfToken": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nuevo token CSRF de la sesión autenticada (regenerado junto con el\nidentificador de sesión).\n"
           }
         }
       },
