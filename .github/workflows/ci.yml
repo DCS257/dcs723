@@ -91,7 +91,7 @@ jobs:
 
       # Solo en master y si SONAR_TOKEN existe (mismo criterio que el CI anterior).
       - name: SonarCloud scan
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
